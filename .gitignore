@@ -1,0 +1,8 @@
+# Source .xlsx inputs — one-time per function; obtained out-of-band (see README)
+*.xlsx
+~$*.xlsx
+
+# Generated artifacts
+outputs/
+data/*.sqlite
+data/*.db
