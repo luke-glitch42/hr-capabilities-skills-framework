@@ -2972,7 +2972,7 @@ BUNDLE_OK=1 git commit -m "docs(hr-mapping): closeout gate PASS — lifecycle bu
 
 ---
 
-*Plan authored by Claude Code, 2026-04-30, against `phase-1.0-hr-mapping-poc/spec.md` (post pass-2 PASS at `daea687`). Plan-phase inputs M1, M2, M3, M4, M5, m2 baked in per the disposition table; m1 deferred. Codex `build-plan-standard` pass-1 review BLOCK (M1, M2, M3) at `57552ad`; amendments adopted in-place at `<post-amendment sha>`: M1 → Commit Preflight Protocol section + universal applicability; M2 → state milestones at Tasks 1/15/17, readout-authoring step in Task 17, new Task 18 (closeout review dispatch via build-closeout-standard); M3 → strict-coverage failure to stderr + test asserts on capsys.err. Awaiting pass-2 delta review.*
+*Plan authored by Claude Code, 2026-04-30, against `phase-1.0-hr-mapping-poc/spec.md` (post pass-2 PASS at `daea687`). Plan-phase inputs M1, M2, M3, M4, M5, m2 baked in per the disposition table; m1 deferred. Codex `build-plan-standard` pass-1 review BLOCK (M1, M2, M3) at `57552ad`; amendments adopted in-place at `4fb6fcf`: M1 → Commit Preflight Protocol section + universal applicability; M2 → state milestones at Tasks 1/15/17, readout-authoring step in Task 17, new Task 18 (closeout review dispatch via build-closeout-standard); M3 → strict-coverage failure to stderr + test asserts on capsys.err. Awaiting pass-2 delta review.*
 
 # 2026-04-30 — Codex Review [standard] [full] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
 
@@ -3007,3 +3007,34 @@ The plan does a strong job decomposing the approved five-script architecture int
 This is close to build-ready, but the current version would let execution skip workspace-required commit hygiene and reach the end of build without the documented state/readout/closeout-review transition machinery. Amend those plan-level process gaps and tighten the strict-coverage stderr assertion, then the design-to-build gate should be straightforward to clear on delta review.
 
 decision=block,
+
+# 2026-04-30 — Codex Review [standard] [delta] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
+
+**Subject components:** `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md` only (delta scope: amendments from `57552ad` to `4fb6fcf`).
+
+**Content-class clearance:** `internal`.
+
+**Auxiliary checklist:** none.
+
+**Pass:** 2 (delta).
+
+**Pass-1 reference:** `# 2026-04-30 — Codex Review [standard] [full] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework`; verdict `block`.
+
+**Decision:** pass.
+
+**Closure summary table:**
+
+| Finding | Status | Evidence (file:line) |
+|---|---|---|
+| M1 | CLOSED | The new `Commit Preflight Protocol` exists and declares every "Commit" step requires it as implicit Step 0 (`plan.md:85-98`). The six-step protocol covers full `git status`, row-by-row staged review, unrelated staged-content unstaging, explicit-path staging, `git status --short` confirmation, and commit (`plan.md:87-94`). It also names the `BUNDLE_OK=1` carve-out and correct scope groups, `project:hr-capabilities-skills-framework` plus `projects-root` (`plan.md:96`; `.githooks/pre-commit:36-44`), and includes the HALT-on-failure clause (`plan.md:98`). |
+| M2 | CLOSED | Task 1 adds the `build-scaffolded` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:330-343`). Task 15 adds the `build-smoke-passing` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:2688-2699`). Task 17 authors `readout.md` from the template and fills Mappings produced, Coverage report, Colleague Review, Modularity hooks, and Open items; it names `readout.md` as the closeout-gate subject under `build-closeout-standard` (`plan.md:2872-2882`) and commits readout/state/index with justified `BUNDLE_OK=1` (`plan.md:2896-2905`). Task 18 dispatches closeout review with exact rubric file `docs/rubrics/build-closeout-standard.md`, acknowledges Standard-tier closeout dual review, uses stdin dispatch, includes a findings loop, commits the review record as single-scope HR, and then performs the `build -> closeout` lifecycle transition with state/index and `BUNDLE_OK=1` (`plan.md:2909-2958`; `docs/rubrics/build-closeout-standard.md:1-4`; `docs/rubrics/review-protocol.md:164-168`; `docs/project-lifecycle.md:22-48`, `docs/project-lifecycle.md:81-89`). |
+| M3 | CLOSED | Task 8 now requires `import sys` for `sys.stderr` (`plan.md:1638`), sends the strict-coverage failure to stderr with uncovered activity IDs included in the same message (`plan.md:1640-1657`), updates `test_strict_coverage_exits_1_on_uncovered_activity` to accept `capsys` and assert both `STRICT-COVERAGE: FAIL` and `7.1.1.1` in `captured.err` (`plan.md:1586-1595`), and adds the advisory-only negative stderr assertion (`plan.md:1598-1605`). |
+| m1 | CLOSED | No new executable placeholder tokens were introduced in the amendment command blocks. The remaining angle-bracket markers in the amended sections are operator-fill text such as `<sha>` in state-update prose (`plan.md:333`, `plan.md:2691`) or the pre-existing non-executable placeholders already classified as acceptable in pass 1 (`plan.md:2997-2999`). |
+
+**Findings (if block):** none.
+
+**Strengths (if any):** The amendment is tightly targeted to the pass-1 findings and keeps the reusable commit hygiene rule centralized instead of duplicating it across every task.
+
+**Overall assessment:** Pass-1 M1, M2, and M3 are closed with direct plan amendments and cross-checkable supporting references. I found no new delta-scope defects or executable-placeholder regressions, so the design-to-build gate can advance.
+
+decision=pass,

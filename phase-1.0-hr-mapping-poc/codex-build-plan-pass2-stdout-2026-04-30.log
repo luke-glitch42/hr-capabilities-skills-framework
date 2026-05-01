@@ -1,0 +1,1511 @@
+OpenAI Codex v0.125.0 (research preview)
+--------
+workdir: C:\Users\lukem\Desktop\claude-workspace
+model: gpt-5.5
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, C:\Users\lukem\.codex\memories]
+reasoning effort: none
+reasoning summaries: none
+session id: 019de108-44f8-7e02-b5c5-d1454dee59b0
+--------
+user
+You are performing a pass-2 delta review per rubric `build-plan-standard` for the claude-workspace repo at C:\Users\lukem\Desktop\claude-workspace.
+
+**Project slug:** hr-capabilities-skills-framework
+**Phase:** 1.0 — hr-mapping-poc
+**Tier:** Standard (per `phase-1.0-hr-mapping-poc/intake-prompt.md` `**Tier:**` frontmatter)
+**Gate:** `design → build` (review subject = `plan.md`; spec already passed dual-spec-gate pass-2 PASS at `daea687`)
+**Scope:** delta only (M1 + M2 + M3 closure verification; pass-1 m1 was non-blocking, no action expected)
+**Mode:** standard
+**Reviewer identity:** Codex
+**Lead:** Claude Code
+**Pass-1 review record:** appended at `plan.md` bottom under heading `# 2026-04-30 — Codex Review [standard] [full] [rubric: build-plan-standard]` — verdict was `block` with M1+M2+M3 + non-blocking m1.
+**Pass-1 commit:** `57552ad` (plan committed) → pass-1 review BLOCK appended to `plan.md`
+**Amendment commit:** `4fb6fcf` (this is the artifact you are reviewing — `git diff 57552ad 4fb6fcf -- projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md` shows the amendments)
+
+## Critical scoping discipline (per review-protocol.md §12)
+
+**Delta scope only.** Do NOT re-review pass-1 areas already cleared (Strengths block from pass-1, the Plan-phase-inputs disposition table, Tasks 1-17 except where M1/M2/M3 amendments touched them, the m1 non-blocking template-fill items). Do NOT introduce net-new findings unrelated to M1/M2/M3 unless they are load-bearing BLOCKERs (e.g., the amendment broke an existing PASS area). Standard tier = single review at this gate; pass-2 delta closes the gate or returns BLOCK on residual issues.
+
+Findings categorized BLOCKER / MAJOR / minor; gate decision is `pass | block`. Block on any unaddressed BLOCKER or MAJOR.
+
+## Files to read
+
+Primary subject:
+- `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md` (post-amendment state at `4fb6fcf`)
+
+Pass-1 record (cited, not re-reviewed):
+- The pass-1 review block at the bottom of `plan.md` — read M1/M2/M3 statements + suggested resolutions to verify each amendment closes the finding as proposed.
+
+Diff artifact (suggested — confirms surface area):
+- Run: `git diff 57552ad 4fb6fcf -- projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md`
+- This shows ONLY the amendment surface area; use it to bound delta-scope reading.
+
+Supporting context (cross-checks; not subjects):
+- `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/spec.md` (frozen at `daea687`)
+- `AGENTS.md:174` (single-scope commit rule the M1 preflight enforces)
+- `.githooks/pre-commit:36-55` (scope-group definitions; verify M2 BUNDLE_OK declarations name correct scopes)
+- `docs/rubrics/build-closeout-standard.md` (verify Task 18 cites the correct rubric file by name)
+- `docs/rubrics/review-protocol.md` §3 (output contract), §12 (Standard tier closeout = dual review — verify Task 18 acknowledges this)
+- `docs/project-lifecycle.md` (verify Task 18 Step 5 lifecycle transition is correctly described)
+
+## Delta-review checklist
+
+For each pass-1 finding, verify the amendment closes it as the suggested resolution proposed. CLOSE / OPEN-WITH-RESIDUAL / NEW-FINDING-INTRODUCED.
+
+### M1 — Commit preflight before every commit point
+
+**Pass-1 ask:** add a reusable commit preflight (full `git status` read + unrelated-staged unstage + explicit per-file staging) before every commit point.
+
+**Verify:**
+1. A "Commit Preflight Protocol" section exists in `plan.md` (currently lines 85+) with the 6-step preflight (`git status` full / read every row / `git restore --staged` for unrelated / explicit-path stage / `git status --short` confirm / commit).
+2. The protocol declares itself as the **implicit Step 0** for every "Commit" step in the plan (universal applicability — sufficient to satisfy Codex pass-1 "before every commit point" without per-task duplication).
+3. The protocol explicitly references the BUNDLE_OK=1 carve-out for cross-scope state/index milestone commits, naming the scope groups (`project:hr-capabilities-skills-framework` + `projects-root` for `projects/INDEX.md`) per `.githooks/pre-commit:36-55`.
+4. The HALT-on-failure clause is present (if preflight fails — e.g., unrelated staged content found — executor must surface to user before proceeding).
+
+**Pass criterion:** all four → CLOSE. If the protocol exists but does NOT declare universal applicability (i.e., it is a free-floating doc that no commit step references implicitly or explicitly), flag as residual MAJOR.
+
+### M2 — Post-build transitions (state milestones + readout authoring + closeout review dispatch)
+
+**Pass-1 ask:** state/index milestone updates after Task 1 (`build-scaffolded`), Task 15 (`build-smoke-passing`), Task 17 (`build-complete`); readout-authoring step that fills `readout.md` from the template; closeout-review dispatch using `build-closeout-standard` (NOT `closeout-review-standard`) via stdin pattern.
+
+**Verify:**
+1. **Task 1 milestone:** new step at end of Task 1 (currently Step 9, line ~330) updates state.md (`## Last updated`, `## Active task` with sub-state `build-scaffolded`) + INDEX.md (HR row Last-touched cell), and commits with `BUNDLE_OK=1` justified.
+2. **Task 15 milestone:** new step at end of Task 15 (currently Step 5, line ~2688) updates state.md (`## Active task` with sub-state `build-smoke-passing`) + INDEX.md, and commits with `BUNDLE_OK=1` justified.
+3. **Task 17 readout authoring:** Task 17 Step 3 explicitly creates `readout.md` by copying `readout-template.md` (created in Task 14) and filling each required section: Mappings produced / Coverage report / Colleague Review (M4 evidence requirement) / Modularity hooks / Open items. The readout is named as the **closeout-gate review subject** (cross-references `docs/rubrics/build-closeout-standard.md`).
+4. **Task 17 commit:** Step 6 stages readout.md + state.md + INDEX.md with `BUNDLE_OK=1` justified.
+5. **Task 18 closeout-review dispatch:** new task with: (a) prompt authoring step citing rubric **`build-closeout-standard`** (not `closeout-review-standard`) by exact filename match to `docs/rubrics/build-closeout-standard.md`; (b) stdin dispatch via `cat <prompt>.md | codex exec --full-auto -` per memory `feedback_codex_stdin_blocker.md`; (c) findings-handling loop (adopt/reject/defer; pass-2 delta if BLOCK); (d) commit step for review record (single-scope HR, no BUNDLE_OK); (e) lifecycle transition step `build → closeout` with state.md + INDEX.md update + BUNDLE_OK=1 commit. Verify Task 18 acknowledges Standard-tier closeout = **dual review** per `review-protocol.md` §12 (i.e., the pass-1 step is documented as the first of a potential dual review, not assumed to be the only review).
+
+**Pass criterion:** all five → CLOSE. Residual gaps (e.g., wrong rubric name; missing dual-review acknowledgment; missing lifecycle transition; missing readout-template field) → MAJOR.
+
+### M3 — Strict-coverage failure to stderr + capsys.err assertion
+
+**Pass-1 ask:** `validate.py` strict-coverage failure to `sys.stderr`; test asserts on `capsys.err` for both the marker (`STRICT-COVERAGE: FAIL`) and at least one uncovered activity_id.
+
+**Verify:**
+1. Task 8 implementation block (line ~1638-1660) imports `sys` (or notes `import sys` is added if missing).
+2. The `print(...)` for the strict-coverage failure uses `file=sys.stderr` AND the failure message itself names the uncovered activities (e.g., includes `", ".join(rep["activities_with_zero_accepted"])` or equivalent — the message is self-contained on stderr, not requiring readers to also parse stdout).
+3. `test_strict_coverage_exits_1_on_uncovered_activity` accepts a `capsys` fixture and asserts BOTH `"STRICT-COVERAGE: FAIL" in captured.err` AND a specific uncovered activity_id (e.g., `"7.1.1.1"`) appears in `captured.err`.
+4. `test_coverage_alone_exits_0_on_uncovered_activity` is amended (or new) to assert that advisory-only (`--coverage` without `--strict-coverage`) does **NOT** emit the strict-coverage failure line on stderr (negative assertion ensures stream separation is enforced both ways).
+
+**Pass criterion:** all four → CLOSE. Residual issues (failure message is not self-contained on stderr; tests don't include the negative-stderr assertion) → MAJOR.
+
+### m1 — non-blocking (no action expected)
+
+Pass-1 classified the template fill-ins (`<git sha>`, `<count>`, etc.) as acceptable operator-fill markers, not executable placeholders. Verify no NEW executable placeholders were introduced by the amendments (i.e., the new commit-preflight section, the state-milestone steps, Task 18, and the Task 8 amendments do NOT introduce `<bash-executable placeholder>` tokens inside runnable command blocks). If they do → BLOCKER.
+
+## Reviewer-side verification (per review-protocol.md §11)
+
+For any finding, cite file:line evidence. Do not rely on plan's self-claim — read the cited files directly. Required pre-application checks (1–6):
+
+1. Heading format compliance (the heading you append must match §3 exactly).
+2. Subject-rubric fit (`build-plan-standard` is appropriate for the plan.md at `design → build` gate).
+3. Subject-components completeness (plan.md is the only primary subject; spec.md cited as approved dependency).
+4. Content-class clearance (`internal`).
+5. Auxiliary-checklist disclosure (`none`).
+6. Suspension-pattern N/A.
+
+## Required output
+
+Append your pass-2 delta review to the bottom of `plan.md` under this exact heading per protocol §3:
+
+```
+# 2026-04-30 — Codex Review [standard] [delta] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
+```
+
+Required body fields per §3 output contract:
+- `**Subject components:**` — plan.md only (delta scope).
+- `**Content-class clearance:**` — `internal`.
+- `**Auxiliary checklist:**` — `none`.
+- `**Pass:**` `2` (delta).
+- `**Pass-1 reference:**` — cite the pass-1 review block heading + verdict.
+
+Body structure:
+1. **Decision:** `pass` or `block`.
+2. **Closure summary table:** rows for M1, M2, M3, m1 with columns `Status` (CLOSED / OPEN-RESIDUAL) and `Evidence (file:line)`.
+3. **Findings (if block):** numbered. New findings introduced by amendments use a fresh series (e.g., M4, M5...) — but reserve those numbers ONLY if the amendment created a new defect.
+4. **Strengths (if any):** brief.
+5. **Overall assessment:** 2-3 sentences.
+6. **Sentinel (last line, exactly):** `decision=pass,` or `decision=block,`
+
+If pass-1 findings are all CLOSED with no new defects introduced, return `pass` and the sentinel `decision=pass,`.
+
+codex
+I’ll run this as a bounded delta review: inspect the amendment diff first, then verify only the M1/M2/M3 closure points and append the required review block to `plan.md`.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git diff 57552ad 4fb6fcf -- projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md' in C:\Users\lukem\Desktop\claude-workspace
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'rg -n "Commit Preflight Protocol|Task 1|Task 15|Task 17|Task 18|STRICT-COVERAGE|strict-coverage|capsys|2026-04-30 .*Codex Review" projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md' in C:\Users\lukem\Desktop\claude-workspace
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'rg -n "build-closeout-standard|Standard|dual|build → closeout|scope_groups|projects-root|project:" docs/rubrics/review-protocol.md docs/rubrics/build-closeout-standard.md docs/project-lifecycle.md .githooks/pre-commit AGENTS.md' in C:\Users\lukem\Desktop\claude-workspace
+ succeeded in 593ms:
+.githooks/pre-commit:9:#   project:<slug>   -> projects/<slug>/...
+.githooks/pre-commit:40:            scope="project:${slug}"
+.githooks/pre-commit:43:            scope="projects-root"
+AGENTS.md:13:- **Consulting reference** (clean examples of Claude<->Codex dual-agent collaboration)
+AGENTS.md:88:2. **Intake declares phase tier** per `docs/rubrics/review-protocol.md` Section 12. Tier is the FIRST clarifying question; `**Tier:**` frontmatter on intake-prompt is mandatory. Governs review depth (Micro: skip intake+spec, 1 review at build; Small: 1 per gate; Standard+: dual at intake+spec, standard at build, dual at closeout).
+AGENTS.md:174:5. **Single-scope commits (parallel-session discipline).** Before any commit: run `git status` (read full output, no `head`/`grep` truncation that may swallow `M`/`R`/`RM` rows above the `??` block) and confirm every staged file is work this session authored. If pre-existing staged content from a parallel session is present, `git restore --staged <path>` first. The `.githooks/pre-commit` hook (enabled via `git config core.hooksPath .githooks`) aborts when staged files span 2+ scope groups (project:<slug>, docs, working, infra, templates, vault, githooks, workspace-root); bypass with `BUNDLE_OK=1 git commit ...` only when the cross-scope mix is deliberate. Cold-start: full `git status` read is mandatory before any commit-class action. Background: see `e39c43b` (3rd F4 lapse in STS2; trigger for this rule).
+docs/rubrics/build-closeout-standard.md:1:# Build → Closeout Standard Review Rubric
+docs/rubrics/build-closeout-standard.md:3:**Rubric ID:** build-closeout-standard
+docs/rubrics/build-closeout-standard.md:4:**Gate:** `build → closeout` — per `docs/project-lifecycle.md` §Review Subject by Gate. Review subject = implementation evidence (code, tests, verification results, diffs, state updates).
+docs/rubrics/build-closeout-standard.md:46:codex exec "Standard review per rubric build-closeout-standard. Subject: <IMPLEMENTATION EVIDENCE>. Scope: <full|delta>. Apply focus areas (1)-(10). Append per protocol §3."
+docs/rubrics/review-protocol.md:3:> Canonical mechanics for all review rubrics. Individual rubrics reference this file; they cannot redefine severity labels, scope switches, output contract, trigger moments, validation ledger format, or cost-control rules.
+docs/rubrics/review-protocol.md:168:| **Standard+** â€” typical-to-large phase (new contracts, multi-stream, workspace-wide contract-setting) | dual | dual | 1 standard | dual |
+docs/rubrics/review-protocol.md:174:- Intake prompt file MUST include a `**Tier:**` field in frontmatter (`Micro` / `Small` / `Standard+`).
+docs/rubrics/review-protocol.md:189:- Standard+ adversarial reviews may relax this where subject IS broad contract-setting.
+docs/rubrics/review-protocol.md:190:- **Dual-review partition (dual-mode gates only):** When a gate fires both standard and adversarial reviews, the invocation MUST assign near-disjoint focus-area scope to each reviewer. Where focus areas necessarily overlap, the invocation MUST encode different modes of attention: standard verifies coverage; adversarial attacks origin, coupling, or framing. Each invocation MUST include an explicit instruction not to re-cover the other reviewer's territory. In pass 2+, restrict each reviewer to closure verification of its own pass-(N-1) findings only; "do not probe for new findings" instruction is required. See `docs/rubrics/dual-review-invocation-template.md` for the canonical invocation pattern.
+docs/rubrics/review-protocol.md:194:Micro- and Small-tier amendments to this protocol's Â§1â€“Â§11 are exempt from the full-library audit requirement (Â§8 para 3). IC1-class review requirement (Â§8 para 1) still applies for Small-tier Â§1â€“Â§11 changes; fulfilled by Small-tier closeout standard review (no separate IC1 pass needed). Standard+ amendments retain full Â§8 discipline.
+
+ succeeded in 629ms:
+19:| **M1** | Coverage advisory; activities with 0 Accepted mappings still pass `validate.py` | **BAKE IN** — Task 8 adds `--strict-coverage` flag promoting 0-Accepted warnings to exit-1 failures; default behavior unchanged |
+22:| **M4** | Acceptance criterion #5 ("colleague feedback incorporated") not objectively verifiable | **BAKE IN** — Task 14 creates `colleague-review-template.md` + readout requires `## Colleague Review` section with dated item-level dispositions |
+23:| **M5** | Export round-trip test ambiguous (workbook view ≠ full mapping_hr.csv) | **BAKE IN** — Task 12 redefines as deterministic-export-content test (`test_export_deterministic.py`); no CSV reconstruction required |
+25:| **m2** | Relevance/Centrality tie-breakers absent | **BAKE IN (lite)** — Task 1 includes 3 borderline examples + tie-breaker rules in `data/rubric.md` |
+33:├── README.md                                 # Task 1 (skeleton), Task 16 (finalize)
+35:│   ├── functions.yaml                        # Task 1
+36:│   ├── rubric.md                             # Task 1 (with tie-breakers)
+41:│   ├── __init__.py                           # Task 1
+45:│   ├── build_index.py                        # Task 13
+49:│   ├── __init__.py                           # Task 1
+50:│   ├── conftest.py                           # Task 1 (synthetic xlsx fixtures, mock LLM responses)
+53:│   ├── test_functions_yaml_load.py           # Task 1
+64:│   ├── test_export_tab_hcm.py                # Task 10
+65:│   ├── test_export_tabs_rubric_audit.py      # Task 11
+66:│   ├── test_export_deterministic.py          # Task 12
+67:│   ├── test_build_index_smoke.py             # Task 13
+68:│   ├── test_readout_template.py              # Task 14
+69:│   └── test_e2e_pipeline.py                  # Task 15
+71:│   ├── colleague-review-template.md          # Task 14
+72:│   ├── readout-template.md                   # Task 14
+73:│   └── readout.md                            # Task 17 (filled at closeout)
+85:## Commit Preflight Protocol
+96:The `.githooks/pre-commit` hook aborts on 2+ scope groups; intentional cross-scope bundles use `BUNDLE_OK=1 git commit ...`. The state/index milestone commits in Task 1, Task 15, and Task 17 span `project:hr-capabilities-skills-framework` + `projects-root` (because `projects/INDEX.md` is `projects-root` scope per `.githooks/pre-commit:42-44`); each declares `BUNDLE_OK=1` explicitly. No other commit point in this plan should require BUNDLE_OK.
+102:## Task 1: Project scaffolding (config + rubric + test bootstrap)
+283:For build-gate enforcement, run `validate.py --strict-coverage` (see Task 8).
+286:- [ ] **Step 6: Create README skeleton (placeholder; finalized in Task 16)**
+305:See spec.md §4.2. Final command sequence documented at Task 16.
+309:See `## Extension seams` in this README (Task 16).
+934:  --strict-coverage   M1: promote 0-Accepted-activity warnings to exit 1
+1007:    parser.add_argument("--strict-coverage", action="store_true",
+1491:## Task 8: Coverage validator + --strict-coverage (M1 bake-in)
+1566:"""--strict-coverage promotes 0-Accepted-activity warnings to exit 1."""
+1586:def test_strict_coverage_exits_1_on_uncovered_activity(tmp_path: Path, capsys):
+1588:    rc = validate.main(["--data-dir", str(tmp_path), "--strict-coverage"])
+1590:    captured = capsys.readouterr()
+1593:    assert "STRICT-COVERAGE: FAIL" in captured.err
+1598:def test_coverage_alone_exits_0_on_uncovered_activity(tmp_path: Path, capsys):
+1602:    captured = capsys.readouterr()
+1604:    # Advisory-only run must NOT emit the strict-coverage failure line on stderr.
+1605:    assert "STRICT-COVERAGE: FAIL" not in captured.err
+1638:Ensure `import sys` is present at the top of `validate.py` (add if missing — `sys.stderr` is used below for the strict-coverage failure message).
+1640:Then update `main()` to call coverage. Note: the advisory coverage report goes to stdout (operator-visible default behavior); the strict-coverage failure message goes to **stderr** so build-gate consumers can grep it without parsing the advisory output, and so it appears as an error stream in CI. The uncovered activity IDs are included in the failure message itself (not only in the advisory block) so the stderr line is self-contained:
+1655:                f"STRICT-COVERAGE: FAIL — activities with 0 Accepted mappings: {uncovered}",
+1674:git commit -m "feat(hr-mapping): coverage report + --strict-coverage (M1) build-gate flag"
+1798:## Task 10: Export Tab 1 (HCM Activities)
+1961:    # Tab 2 + Tab 3 added in Task 11
+1996:## Task 11: Export Tabs 2 & 3 (Rubric + Audit)
+2161:## Task 12: Export deterministic content test (M5 bake-in)
+2268:Expected: PASS (3 tests). The export already sorts deterministically (Task 10 sorts skills, Task 11 sorts audit by mapping_id), so this test should pass without code changes. If it doesn't, debug determinism in `export_xlsx.py`.
+2279:## Task 13: build_index.py — transient SQLite
+2406:## Task 14: Colleague review template + readout structure (M4 bake-in)
+2521:- `validate.py --strict-coverage` exit code: <0 | 1>
+2568:## Task 15: End-to-end pipeline smoke test
+2657:    rc = validate.main(["--data-dir", str(data_dir), "--strict-coverage"])
+2692:- `## Active task` — "Phase 1.0 build in progress; sub-state `build-smoke-passing`; next: Task 16 (README finalize)"
+2703:## Task 16: README finalize + extension-seam doc
+2754:  --schema --rubric --strict-coverage
+2779:- `validate.py --strict-coverage` exits 1 in the same situation; use it as a build gate.
+2846:## Task 17: Validation gate — full suite + acceptance criteria walk
+2868:| 8 | README documents source-data + pipeline + new-function | **mechanically verified** — Task 16 |
+2874:Copy `phase-1.0-hr-mapping-poc/readout-template.md` (created in Task 14) to `phase-1.0-hr-mapping-poc/readout.md` and fill each required section:
+2879:- `## Modularity hooks` — list of named extension seams declared (per spec §8 + Task 16 README contract)
+2890:- `## Next 3 concrete actions` — 1) dispatch closeout review (Task 18), 2) ingest real source xlsx, 3) colleague review session
+2909:## Task 18: Closeout review dispatch (Standard tier — `build-closeout-standard`)
+2975:*Plan authored by Claude Code, 2026-04-30, against `phase-1.0-hr-mapping-poc/spec.md` (post pass-2 PASS at `daea687`). Plan-phase inputs M1, M2, M3, M4, M5, m2 baked in per the disposition table; m1 deferred. Codex `build-plan-standard` pass-1 review BLOCK (M1, M2, M3) at `57552ad`; amendments adopted in-place at `4fb6fcf`: M1 → Commit Preflight Protocol section + universal applicability; M2 → state milestones at Tasks 1/15/17, readout-authoring step in Task 17, new Task 18 (closeout review dispatch via build-closeout-standard); M3 → strict-coverage failure to stderr + test asserts on capsys.err. Awaiting pass-2 delta review.*
+2977:# 2026-04-30 — Codex Review [standard] [full] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
+2993:M2. The post-build transition path is incomplete: state/index are updated only once at the end, `readout.md` is not actually authored, and no `build-closeout-standard` dispatch is planned. The invocation requires state.md / INDEX.md milestone transitions at material points, but the plan only updates them in Task 17 after the full validation walk (`plan.md:2813-2829`). The file structure says `readout.md` is "Task 17 (filled at closeout)" (`plan.md:70-73`), but Task 17 only marks AC #9 as "awaiting build-end" (`plan.md:2810`) and then updates state/index; it never creates or fills `readout.md`. Task 17 also says closeout review is merely pending (`plan.md:2811`) and the plan contains no `build-closeout-standard` dispatch, even though that rubric exists as the build-to-closeout rubric (`docs/rubrics/build-closeout-standard.md:1-4`) and `closeout-review-standard` is not present. Suggested resolution: add explicit state/index updates after Task 1 (`build-scaffolded`), after Task 15 (`build-smoke-passing`), and after Task 17 (`build-complete`); add a step to fill `phase-1.0-hr-mapping-poc/readout.md` from the template; then dispatch the build-closeout review using `build-closeout-standard` and the stdin pattern (`cat prompt.md | codex exec --full-auto -`).
+2995:M3. The M1 strict-coverage failure mode is not tested against stderr and the planned implementation prints the failure message to stdout. The required disposition asks for exact `--strict-coverage` behavior including exit code and stderr assertion; Task 8 declares the flag (`plan.md:1531-1536`) and tests only `rc == 1` for the strict case (`plan.md:1554-1557`). The implementation block uses plain `print("STRICT-COVERAGE: FAIL ...")` (`plan.md:1601-1612`), which writes to stdout, not stderr. Suggested resolution: update `validate.py` to emit strict-coverage failure text via `print(..., file=sys.stderr)` and extend `test_strict_coverage.py` to capture `capsys.err` and assert the failure message names the strict-coverage condition and at least one uncovered activity.
+3007:This is close to build-ready, but the current version would let execution skip workspace-required commit hygiene and reach the end of build without the documented state/readout/closeout-review transition machinery. Amend those plan-level process gaps and tighten the strict-coverage stderr assertion, then the design-to-build gate should be straightforward to clear on delta review.
+
+ succeeded in 686ms:
+diff --git a/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md b/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+index c855311..b68de1a 100644
+--- a/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
++++ b/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+@@ -82,6 +82,23 @@ projects/hr-capabilities-skills-framework/
+ 
+ ---
+ 
++## Commit Preflight Protocol
++
++> **Every "Commit" step in this plan REQUIRES this preflight as the implicit Step 0.** Per `AGENTS.md` coding-conduct rule 5 + memory `feedback_commit_bundling_hook.md` (recurrent parallel-session staging contamination):
++
++1. Run `git status` (FULL output — no `head`/`grep` truncation that could swallow `M`/`R`/`RM` rows above the `??` block).
++2. Read every staged-row line. Confirm each `M`/`A`/`R`/`D` path is work this task authored.
++3. If pre-existing staged content from a parallel session is present, run `git restore --staged <path>` for each unrelated path BEFORE staging this task's files.
++4. Stage ONLY the files this task lists, using explicit paths (NEVER `git add -A` or `git add .`).
++5. Run `git status --short` to confirm the staged set matches expectations (only the listed task files).
++6. Then run `git commit`.
++
++The `.githooks/pre-commit` hook aborts on 2+ scope groups; intentional cross-scope bundles use `BUNDLE_OK=1 git commit ...`. The state/index milestone commits in Task 1, Task 15, and Task 17 span `project:hr-capabilities-skills-framework` + `projects-root` (because `projects/INDEX.md` is `projects-root` scope per `.githooks/pre-commit:42-44`); each declares `BUNDLE_OK=1` explicitly. No other commit point in this plan should require BUNDLE_OK.
++
++For brevity, "Commit" steps below show only `git add`/`git commit` lines — the preflight is implicit. If executing this plan and a preflight fails (unrelated staged content found, scope mix unexpected), HALT and surface to the user before proceeding.
++
++---
++
+ ## Task 1: Project scaffolding (config + rubric + test bootstrap)
+ 
+ **Files:**
+@@ -310,6 +327,21 @@ git add projects/hr-capabilities-skills-framework/README.md \
+ git commit -m "feat(hr-mapping): scaffold project — functions.yaml, rubric.md (with tie-breakers), conftest fixtures"
+ ```
+ 
++- [ ] **Step 9: State milestone — `build-scaffolded`**
++
++Update `projects/hr-capabilities-skills-framework/state.md`:
++- `## Last updated` — date + "Phase 1.0 build started; scaffolding committed at <sha>"
++- `## Active task` — "Phase 1.0 build in progress; sub-state `build-scaffolded`; next: Task 2 (common utilities)"
++
++Update `projects/INDEX.md` HR row's `Last-touched` cell with the same one-liner.
++
++Then commit (cross-scope; BUNDLE_OK required because `projects/INDEX.md` is `projects-root` and `state.md` is `project:hr-capabilities-skills-framework`):
++
++```bash
++git add projects/hr-capabilities-skills-framework/state.md projects/INDEX.md
++BUNDLE_OK=1 git commit -m "docs(hr-mapping): state milestone build-scaffolded"
++```
++
+ ---
+ 
+ ## Task 2: Common utilities + schema constants
+@@ -1551,18 +1583,26 @@ def _setup_zero_coverage(tmp_path: Path) -> None:
+     common.write_csv(tmp_path / "mapping_hr.csv", common.MAPPING_COLUMNS, [])
+ 
+ 
+-def test_strict_coverage_exits_1_on_uncovered_activity(tmp_path: Path):
++def test_strict_coverage_exits_1_on_uncovered_activity(tmp_path: Path, capsys):
+     _setup_zero_coverage(tmp_path)
+     rc = validate.main(["--data-dir", str(tmp_path), "--strict-coverage"])
+     assert rc == 1
++    captured = capsys.readouterr()
++    # Strict-coverage failure message must go to stderr (build-gate consumers
++    # rely on stream separation; stdout carries the advisory coverage block).
++    assert "STRICT-COVERAGE: FAIL" in captured.err
++    # Failure message must name at least one uncovered activity, not just say "fail".
++    assert "7.1.1.1" in captured.err
+ 
+ 
+ def test_coverage_alone_exits_0_on_uncovered_activity(tmp_path: Path, capsys):
+     _setup_zero_coverage(tmp_path)
+     rc = validate.main(["--data-dir", str(tmp_path), "--coverage"])
+     assert rc == 0  # advisory only
+-    out = capsys.readouterr().out
+-    assert "7.1.1.1" in out
++    captured = capsys.readouterr()
++    assert "7.1.1.1" in captured.out
++    # Advisory-only run must NOT emit the strict-coverage failure line on stderr.
++    assert "STRICT-COVERAGE: FAIL" not in captured.err
+ ```
+ 
+ - [ ] **Step 2: Run tests to verify they fail**
+@@ -1595,7 +1635,9 @@ def coverage_report(data_dir: Path) -> dict:
+     }
+ ```
+ 
+-Then update `main()` to call coverage:
++Ensure `import sys` is present at the top of `validate.py` (add if missing — `sys.stderr` is used below for the strict-coverage failure message).
++
++Then update `main()` to call coverage. Note: the advisory coverage report goes to stdout (operator-visible default behavior); the strict-coverage failure message goes to **stderr** so build-gate consumers can grep it without parsing the advisory output, and so it appears as an error stream in CI. The uncovered activity IDs are included in the failure message itself (not only in the advisory block) so the stderr line is self-contained:
+ 
+ ```python
+     if args.coverage or args.strict_coverage:
+@@ -1608,7 +1650,11 @@ Then update `main()` to call coverage:
+         for sid in rep["skills_with_zero_accepted"]:
+             print(f"    - {sid}")
+         if args.strict_coverage and rep["activities_with_zero_accepted"]:
+-            print("STRICT-COVERAGE: FAIL (activities with 0 Accepted mappings)")
++            uncovered = ", ".join(rep["activities_with_zero_accepted"])
++            print(
++                f"STRICT-COVERAGE: FAIL — activities with 0 Accepted mappings: {uncovered}",
++                file=sys.stderr,
++            )
+             exit_code = 1
+ ```
+ 
+@@ -2639,6 +2685,19 @@ git add projects/hr-capabilities-skills-framework/tests/test_e2e_pipeline.py
+ git commit -m "test(hr-mapping): end-to-end pipeline smoke (synthetic xlsx → export + sqlite)"
+ ```
+ 
++- [ ] **Step 5: State milestone — `build-smoke-passing`**
++
++Update `projects/hr-capabilities-skills-framework/state.md`:
++- `## Last updated` — date + "Phase 1.0 E2E smoke green at <sha>"
++- `## Active task` — "Phase 1.0 build in progress; sub-state `build-smoke-passing`; next: Task 16 (README finalize)"
++
++Update `projects/INDEX.md` HR row's `Last-touched` cell with the same one-liner.
++
++```bash
++git add projects/hr-capabilities-skills-framework/state.md projects/INDEX.md
++BUNDLE_OK=1 git commit -m "docs(hr-mapping): state milestone build-smoke-passing"
++```
++
+ ---
+ 
+ ## Task 16: README finalize + extension-seam doc
+@@ -2810,23 +2869,97 @@ For each criterion, mark mechanically-verifiable / awaiting-data / awaiting-huma
+ | 9 | readout.md summarizes mappings/gaps/rubric tweaks/hooks | **awaiting build-end** — readout-template lands the structure |
+ | 10 | Standard-tier reviews complete | **dual-spec gate done; build standard-review pending after this plan executes; closeout dual review pending** |
+ 
+-- [ ] **Step 3: Update state.md**
++- [ ] **Step 3: Author `readout.md` from template**
++
++Copy `phase-1.0-hr-mapping-poc/readout-template.md` (created in Task 14) to `phase-1.0-hr-mapping-poc/readout.md` and fill each required section:
++
++- `## Mappings produced` — counts (synthetic-fixture pass; real-data ingest pending), per-status breakdown, coverage report summary from `validate.py --coverage`
++- `## Coverage report` — output of `python -m scripts.validate --data-dir projects/hr-capabilities-skills-framework/data/ --coverage` (or noted as "deferred until real-data ingest" with reason)
++- `## Colleague Review` — left as **TBD pending colleague session**, with explicit reference to `colleague-review-template.md` and the M4-required dated note + item-level disposition format
++- `## Modularity hooks` — list of named extension seams declared (per spec §8 + Task 16 README contract)
++- `## Open items` — carry-forward from spec §10 (xlsx locked by Excel, gitignored), plus any Errata entries accumulated during build
++
++The `readout.md` is the closeout-gate review subject — it must satisfy `docs/rubrics/build-closeout-standard.md` requirements before this phase advances to `closeout`.
++
++- [ ] **Step 4: Update state.md**
+ 
+ Replace the relevant sections of `projects/hr-capabilities-skills-framework/state.md`:
+ 
+ - `## Last updated` — date + brief one-line summary of plan execution result
+-- `## Active task` — "build complete; awaiting real-data ingest + colleague review session"
+-- `## Next 3 concrete actions` — 1) ingest real source xlsx, 2) propose + review mappings, 3) colleague review session
++- `## Active task` — "build complete (sub-state `build-complete`); readout authored; closeout review pending"
++- `## Next 3 concrete actions` — 1) dispatch closeout review (Task 18), 2) ingest real source xlsx, 3) colleague review session
+ 
+-- [ ] **Step 4: Update INDEX.md**
++- [ ] **Step 5: Update INDEX.md**
+ 
+ In `projects/INDEX.md`, update the `hr-capabilities-skills-framework` row's `Last-touched` cell with the build-completion summary.
+ 
+-- [ ] **Step 5: Commit**
++- [ ] **Step 6: Commit**
++
++```bash
++git add projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/readout.md \
++        projects/hr-capabilities-skills-framework/state.md \
++        projects/INDEX.md
++BUNDLE_OK=1 git commit -m "docs(hr-mapping): build-complete — readout authored + state milestone build-complete"
++```
++
++(BUNDLE_OK=1 because `projects/INDEX.md` is `projects-root` scope while the others are `project:hr-capabilities-skills-framework`.)
++
++---
++
++## Task 18: Closeout review dispatch (Standard tier — `build-closeout-standard`)
++
++> **Standard tier closeout gate.** Per `docs/rubrics/review-protocol.md` §12, Standard tier requires dual review at the closeout gate. This task dispatches pass-1; address findings and re-dispatch as pass-2 if BLOCK. Rubric file: `docs/rubrics/build-closeout-standard.md` (NOT `closeout-review-standard`, which does not exist).
++
++**Files:**
++- Create: `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/codex-prompt-build-closeout-pass1-YYYY-MM-DD.md`
++- Modify (review record appended): `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/readout.md`
++
++- [ ] **Step 1: Author the closeout review prompt**
++
++Use the build-plan-pass1 prompt at `codex-prompt-build-plan-pass1-2026-04-30.md` as a structural template (heading format, file lists, sentinel contract). Adjust:
++
++- Subject = `phase-1.0-hr-mapping-poc/readout.md` only
++- Spec, plan, build artifacts cited as APPROVED dependencies (not subjects)
++- Rubric = `build-closeout-standard` (cite focus areas from `docs/rubrics/build-closeout-standard.md`)
++- Required output heading per `review-protocol.md` §3: `# YYYY-MM-DD — Codex Review [standard] [full] [rubric: build-closeout-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/readout.md]: hr-capabilities-skills-framework`
++- Sentinel: `decision=pass,` or `decision=block,`
++
++- [ ] **Step 2: Dispatch via stdin pattern**
++
++Per memory `feedback_codex_stdin_blocker.md`, the `codex exec "..."` form hangs >50% via Claude Bash on Windows. Use:
++
++```bash
++cat projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/codex-prompt-build-closeout-pass1-YYYY-MM-DD.md | codex exec --full-auto - 2>&1 | tee projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/codex-build-closeout-pass1-stdout-YYYY-MM-DD.log
++```
++
++Codex will append the review block to `readout.md` and print a summary to stdout.
++
++- [ ] **Step 3: Address findings**
++
++If `decision=pass,`: proceed to Step 4.
++If `decision=block,`: for each finding, decide adopt / reject / defer per `review-protocol.md` §3. Apply amendments inline to `readout.md` (or upstream artifacts if the finding is load-bearing). Author a delta-review prompt at `codex-prompt-build-closeout-pass2-YYYY-MM-DD.md` and re-dispatch. Repeat until PASS.
++
++- [ ] **Step 4: Commit closeout review record**
++
++```bash
++git add projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/codex-prompt-build-closeout-pass1-YYYY-MM-DD.md \
++        projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/codex-build-closeout-pass1-stdout-YYYY-MM-DD.log \
++        projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/readout.md
++git commit -m "review(hr-mapping): Codex build-closeout-standard pass-1 PASS"
++```
++
++(Single-scope `project:hr-capabilities-skills-framework`; no BUNDLE_OK needed.)
++
++- [ ] **Step 5: State transition — `closeout`**
++
++Per `docs/project-lifecycle.md`, after closeout review PASS the project advances `build → closeout`. Update:
++
++- `projects/hr-capabilities-skills-framework/state.md` — lifecycle reflected; `## Active task` = "closeout pending user approval to advance to archived"
++- `projects/INDEX.md` — HR row `Lifecycle` column → `closeout`; `Last-touched` cell updated
+ 
+ ```bash
+ git add projects/hr-capabilities-skills-framework/state.md projects/INDEX.md
+-git commit -m "docs(hr-mapping): plan-execution validation gate — all tests green; AC walk done"
++BUNDLE_OK=1 git commit -m "docs(hr-mapping): closeout gate PASS — lifecycle build → closeout"
+ ```
+ 
+ ---
+@@ -2839,4 +2972,38 @@ git commit -m "docs(hr-mapping): plan-execution validation gate — all tests gr
+ 
+ ---
+ 
+-*Plan authored by Claude Code, 2026-04-30, against `phase-1.0-hr-mapping-poc/spec.md` (post pass-2 PASS at `daea687`). Plan-phase inputs M1, M2, M3, M4, M5, m2 baked in per the disposition table; m1 deferred. Awaiting Codex `build-plan-standard` review per Standard-tier review-protocol.*
++*Plan authored by Claude Code, 2026-04-30, against `phase-1.0-hr-mapping-poc/spec.md` (post pass-2 PASS at `daea687`). Plan-phase inputs M1, M2, M3, M4, M5, m2 baked in per the disposition table; m1 deferred. Codex `build-plan-standard` pass-1 review BLOCK (M1, M2, M3) at `57552ad`; amendments adopted in-place at `<post-amendment sha>`: M1 → Commit Preflight Protocol section + universal applicability; M2 → state milestones at Tasks 1/15/17, readout-authoring step in Task 17, new Task 18 (closeout review dispatch via build-closeout-standard); M3 → strict-coverage failure to stderr + test asserts on capsys.err. Awaiting pass-2 delta review.*
++
++# 2026-04-30 — Codex Review [standard] [full] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
++
++**Subject components:** Primary subject: `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md` only. Approved dependency cited for alignment, not re-reviewed: `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/spec.md` (dual-spec-gate pass-2 PASS at `daea687`). Supporting context cited but not reviewed as subject: intake prompt, post-pass2 resume note, project state/index, project `.gitignore`, lifecycle/rubric/protocol docs, `AGENTS.md`, `.githooks/pre-commit`, and `docs/rubrics/build-closeout-standard.md`.
++
++**Content-class clearance:** `internal` per `docs/operating-policies/data-classification.md`; Codex/Class 2 handling is permitted for workspace-internal planning files. Boundary consideration: raw source `.xlsx` files are gitignored and may contain colleague-name fragments, but they are not review subjects and were not read.
++
++**Auxiliary checklist:** none.
++
++**Pass:** 1 (full).
++
++**Decision:** block.
++
++**Findings (blocking):**
++
++M1. Commit points omit the mandatory staging-verification step before `git add` / `git commit`. `AGENTS.md:174` requires a full pre-commit `git status` read and unrelated staged-content check before any commit-class action, and `.githooks/pre-commit:4-6` explains the hook only aborts after mixed scopes are already staged. The plan's first commit block goes straight from `git add` to `git commit` (`plan.md:300-310`), the same pattern appears at the final state/index commit (`plan.md:2825-2829`), and no `git status` step appears anywhere in the plan. Suggested resolution: add a reusable commit preflight before every commit point, e.g. run `git status --short` or full `git status`, read all rows without truncation, unstage unrelated paths with `git restore --staged <path>`, then stage only the listed HR-scope files and commit.
++
++M2. The post-build transition path is incomplete: state/index are updated only once at the end, `readout.md` is not actually authored, and no `build-closeout-standard` dispatch is planned. The invocation requires state.md / INDEX.md milestone transitions at material points, but the plan only updates them in Task 17 after the full validation walk (`plan.md:2813-2829`). The file structure says `readout.md` is "Task 17 (filled at closeout)" (`plan.md:70-73`), but Task 17 only marks AC #9 as "awaiting build-end" (`plan.md:2810`) and then updates state/index; it never creates or fills `readout.md`. Task 17 also says closeout review is merely pending (`plan.md:2811`) and the plan contains no `build-closeout-standard` dispatch, even though that rubric exists as the build-to-closeout rubric (`docs/rubrics/build-closeout-standard.md:1-4`) and `closeout-review-standard` is not present. Suggested resolution: add explicit state/index updates after Task 1 (`build-scaffolded`), after Task 15 (`build-smoke-passing`), and after Task 17 (`build-complete`); add a step to fill `phase-1.0-hr-mapping-poc/readout.md` from the template; then dispatch the build-closeout review using `build-closeout-standard` and the stdin pattern (`cat prompt.md | codex exec --full-auto -`).
++
++M3. The M1 strict-coverage failure mode is not tested against stderr and the planned implementation prints the failure message to stdout. The required disposition asks for exact `--strict-coverage` behavior including exit code and stderr assertion; Task 8 declares the flag (`plan.md:1531-1536`) and tests only `rc == 1` for the strict case (`plan.md:1554-1557`). The implementation block uses plain `print("STRICT-COVERAGE: FAIL ...")` (`plan.md:1601-1612`), which writes to stdout, not stderr. Suggested resolution: update `validate.py` to emit strict-coverage failure text via `print(..., file=sys.stderr)` and extend `test_strict_coverage.py` to capture `capsys.err` and assert the failure message names the strict-coverage condition and at least one uncovered activity.
++
++**Minor (non-blocking):**
++
++m1. The placeholder scan found template fill-ins such as `<git sha or sha256 of the .xlsx>` (`plan.md:2434`), `<count>` (`plan.md:2473-2475`), and `<date, command, exit code>` (`plan.md:2497`). These are acceptable as operator-fill template fields, not executable placeholders. Keep them out of runnable command blocks when amending the plan.
++
++**Strengths:**
++
++The plan does a strong job decomposing the approved five-script architecture into separate tasks with concrete file paths, code sketches, and focused pytest coverage. The deferred spec-review items are mostly operationalized cleanly: M2 uses `agent:` / `human:` proposer prefixes without inventing a new status enum, M3 keeps fixture mode as the CI default with lazy Anthropic import, M4 introduces item-level colleague-review evidence, and M5 replaces the ambiguous round-trip with deterministic projection tests.
++
++**Overall assessment:**
++
++This is close to build-ready, but the current version would let execution skip workspace-required commit hygiene and reach the end of build without the documented state/readout/closeout-review transition machinery. Amend those plan-level process gaps and tighten the strict-coverage stderr assertion, then the design-to-build gate should be straightforward to clear on delta review.
++
++decision=block,
+
+codex
+The diff is tightly scoped to the expected amendments. I’m now pulling exact line evidence from the amended plan and the small supporting files so the appended review can cite concrete locations.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md | ForEach-Object { $i++; if (($i -ge 85 -and $i -le 100) -or ($i -ge 327 -and $i -le 343) -or ($i -ge 1583 -and $i -le 1660) -or ($i -ge 2685 -and $i -le 2699) -or ($i -ge 2869 -and $i -le 2959) -or ($i -ge 2977 -and $i -le 3009)) { '"'{0}:{1}' -f "'$i, $_ } }' in C:\Users\lukem\Desktop\claude-workspace
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content docs/project-lifecycle.md | ForEach-Object { $i++; if ($i -ge 1 -and $i -le 120) { '"'{0}:{1}' -f "'$i, $_ } }' in C:\Users\lukem\Desktop\claude-workspace
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content .githooks/pre-commit | ForEach-Object { $i++; if ($i -ge 36 -and $i -le 55) { '"'{0}:{1}' -f "'$i, $_ } }' in C:\Users\lukem\Desktop\claude-workspace
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content docs/rubrics/review-protocol.md | ForEach-Object { $i++; if (($i -ge 20 -and $i -le 70) -or ($i -ge 160 -and $i -le 178)) { '"'{0}:{1}' -f "'$i, $_ } }' in C:\Users\lukem\Desktop\claude-workspace
+ succeeded in 463ms:
+36:    case "$path" in
+37:        projects/*/*)
+38:            slug="${path#projects/}"
+39:            slug="${slug%%/*}"
+40:            scope="project:${slug}"
+41:            ;;
+42:        projects/*)
+43:            scope="projects-root"
+44:            ;;
+45:        docs/*)        scope="docs" ;;
+46:        working/*)     scope="working" ;;
+47:        .infra/*)      scope="infra" ;;
+48:        templates/*)   scope="templates" ;;
+49:        VAULT/*)       scope="vault" ;;
+50:        .githooks/*)   scope="githooks" ;;
+51:        */*)           scope="other:${path%%/*}" ;;
+52:        *)             scope="workspace-root" ;;
+53:    esac
+54:    scope_files["$scope"]+="${path}"$'\n'
+55:done <<< "$staged"
+
+ succeeded in 496ms:
+1:# Project Lifecycle
+2:
+3:**Version:** v1
+4:**Last revised:** 2026-04-21
+5:
+6:## Changelog
+7:
+8:- v1 (2026-04-21) Ã¢â‚¬â€ initial version marker seeded with Phase 1.2E Commit A. Pre-existing content remains as-is.
+9:
+10:- **Owner:** Claude Code
+11:- **Review status:** Draft
+12:- **Last reviewed:** --
+13:- **Last validated by use:** --
+14:
+15:> Defines the project lifecycle state machine for claude-workspace.
+16:> Answers: "What state is this project in, and what happens next?"
+17:>
+18:> Companion doc: `docs/project-artifact-contracts.md` (what files should exist at each state)
+19:
+20:---
+21:
+22:## State Machine
+23:
+24:```text
+25:+----------------------------------------------+
+26:| Review Gate (at every transition)            |
+27:| Lead proposes transition + evidence          |
+28:| Reviewer (Codex/Claude) validates            |
+29:| User approves                                |
+30:+----------------------------------------------+
+31:
+32:intake -> design -> build -> closeout -> archived
+33:                    |
+34:                    +-- skip if pure-document project
+35:                    |   (no code or scripts produced)
+36:                    |
+37:                    +-- required if ANY code/scripts exist
+38:```
+39:
+40:## State Definitions
+41:
+42:| State | What happens | Entry condition | Exit condition |
+43:|-------|-------------|----------------|----------------|
+44:| **intake** | Scope, assign lead, create state file + index entry | User initiates or agent proposes new project | Scope clear enough to begin design |
+45:| **design** | Research, brainstorm, write spec, write plan | Passed intake review gate | Approved design spec + implementation plan (if build needed) |
+46:| **build** | Implement per plan, verify each phase | Passed design review gate | All plan tasks done + verification passes |
+47:| **closeout** | Generate readout, propose wiki takeaways, package artifacts into `projects/<slug>/` | Passed build review gate (or design gate if pure-doc) | Readout complete + user satisfied |
+48:| **archived** | Terminal lifecycle state; index status becomes `complete` | Passed closeout review gate + user approval | Terminal state; physical move to `projects/archive/` is user-driven and optional |
+49:
+50:---
+51:
+52:## Operational Flags
+53:
+54:A project's lifecycle state tracks *where* it is. The operational flag tracks *whether work is happening*. These are orthogonal -- a project paused during build resumes in build.
+55:
+56:| Flag | Meaning |
+57:|------|---------|
+58:| `active` | Work is happening |
+59:| `paused` | Intentionally stopped, will resume |
+60:| `blocked` | Cannot proceed, needs resolution |
+61:
+62:### Index Status Mapping
+63:
+64:The state file owns both `Lifecycle state` and `Operational flag`. The project index (`projects/INDEX.md`) derives its `Status` column from these:
+65:
+66:| Index Status | Derived from |
+67:|--------------|-------------|
+68:| `active` | Lifecycle != `archived` AND flag = `active` |
+69:| `paused` | Flag = `paused` |
+70:| `blocked` | Flag = `blocked` |
+71:| `complete` | Lifecycle = `archived` |
+72:
+73:---
+74:
+75:## Transitions
+76:
+77:**Model:** Agent-proposed, user-approved. The lead agent detects completion conditions and proposes the transition with evidence. User confirms.
+78:
+79:**Near-term automation priority:** closeout -> archived (agent generates readout, proposes archival, user approves).
+80:
+81:## Review Gate Protocol
+82:
+83:Every state transition passes through a review gate. Manual now; automate in Phase 1.3+.
+84:
+85:1. Lead agent completes state work and proposes transition with evidence
+86:2. Reviewer agent validates (currently via manual user handoff to Codex/Claude)
+87:3. Lead addresses feedback (adopt/reject/defer each finding)
+88:4. User approves transition
+89:5. State file + index updated
+90:
+91:### Minimum Evidence Packet (updated per Phase 1.2E)
+92:
+93:Every gate-review proposal MUST include:
+94:
+95:- [ ] Current state -> proposed next state
+96:- [ ] Review subject (per Ã‚Â§Review Subject by Gate)
+97:- [ ] **Selected rubric ID** Ã¢â‚¬â€ exact ID from `docs/rubrics/README.md` trigger map. Example: `design-closeout-standard`. Required; a proposal without this field is non-compliant.
+98:- [ ] **Scope switch** Ã¢â‚¬â€ one of `full` | `delta` | `bundle` per `docs/rubrics/review-protocol.md` Ã‚Â§2. Required.
+99:- [ ] **Trigger source** Ã¢â‚¬â€ one of the 6 trigger moments in `docs/rubrics/review-protocol.md` Ã‚Â§4 (pre-transition | post-amendment | mid-state-rewrite | state-reentry | multi-round-design | bundle-scope-completion). Required.
+100:- [ ] Artifacts changed or created
+101:- [ ] Verification evidence (or "not applicable" for pure-document work)
+102:- [ ] Open issues / blockers / risks
+103:- [ ] Reviewer output location (default: active working/progress file under `## Review History`)
+104:- [ ] Lead response status for each finding: adopted / rejected / deferred
+105:- [ ] User approval record and timestamp (recorded in working file under review history)
+106:- [ ] State file / index updates required after approval
+107:- [ ] Contract/doc updates required after approval (AGENTS.md, runbooks, templates -- when affected)
+108:
+109:A gate review whose heading lacks `[rubric: <id>]` per `docs/rubrics/review-protocol.md` Ã‚Â§3 does NOT count as the gate review for the transition. The lead must re-propose with a compliant heading before state advancement.
+110:
+111:**Exception:** Bootstrap reviews per `docs/rubrics/review-protocol.md` Ã‚Â§9 use `[rubric: bootstrap-exception]` with the required body `Bootstrap rationale:` field.
+112:
+113:**Narrow-enforcement scope (per Phase 1.2E Commit D decision file, spec v0.5 Ã‚Â§6.3 + D28):** rubric-citation enforcement is active only for lifecycle transitions classified `enforced` in `docs/decisions/2026-04-21-phase-1.2E-enforcement-activation.md`. Transitions classified `deferred` operate under the pre-1.2E ad-hoc baseline until their resumption trigger fires (first successful forward-validation of the draft rubric). As of Commit D: only `design Ã¢â€ â€™ closeout` is `enforced`; the other 4 pre-1.2F-firing transitions are `deferred`.
+114:
+115:### Revision Procedure (new Ã¢â‚¬â€ added per Phase 1.2E)
+116:
+117:Changes to this file that affect gate names, gate counts, review subjects, or evidence-packet requirements trigger:
+118:
+119:1. **Rubric-index audit** Ã¢â‚¬â€ per `docs/rubrics/README.md` lifecycle-coverage completeness check. Audit must run before the lifecycle-doc change merges; any orphan or stale rubric blocks the merge until resolved.
+120:2. **Lifecycle version bump** Ã¢â‚¬â€ increment the version marker at the top of this file. Rubrics still on the prior version become stale (flagged but not removed) until re-authored.
+
+ succeeded in 552ms:
+20:- **full** (default): entire subject, all rubric focus areas.
+21:- **delta**: changes since version N; flag regression in previously-approved content. Subject must include version marker or diff reference.
+22:- **bundle**: multi-file subject; cross-file consistency as focus area 0 (named terms, adjacency claims, status markers must agree across files).
+23:
+24:**Cost-control rule (Ã‚Â§7):** bundle changes subject packaging, not rubric count.
+25:
+26:## Ã‚Â§3 Ã¢â‚¬â€ Mandatory output contract
+27:
+28:Every gate review MUST append to the active working file under this heading:
+29:
+30:```
+31:# YYYY-MM-DD Ã¢â‚¬â€ <Reviewer> Review [<mode>] [<scope>] [rubric: <id>] [<subject-path>]: <project-slug>
+32:```
+33:
+34:Required fields in the heading:
+35:- `<Reviewer>`: identity of the reviewing agent (e.g., `Codex`, `Claude Code`). Reviewer-agnostic.
+36:- `<mode>`: standard | adversarial
+37:- `<scope>`: full | delta | bundle
+38:- `[rubric: <id>]`: REQUIRED. Exact rubric ID Ã¢â‚¬â€ NO `(draft)` suffix regardless of rubric Status. A heading without this field is a protocol violation Ã¢â‚¬â€ off-rubric ad-hoc review, NOT a gate review.
+39:- `<subject-path>`: file path or directory of the review subject.
+40:- `<project-slug>`: project identifier from the working file.
+41:
+42:**Required body structured fields (appear BEFORE Decision):**
+43:
+44:- `**Subject components:**` Ã¢â‚¬â€ comma-separated list of artifact elements matching the lifecycle Ã‚Â§Review Subject by Gate enumeration for this transition. Enforces subject completeness.
+45:- `**Content-class clearance:**` Ã¢â‚¬â€ C1-C4 classification per `docs/operating-policies/data-classification.md`; confirmation of boundary clearance per `docs/operating-policies/client-data-boundary.md`.
+46:- `**Auxiliary checklist:**` Ã¢â‚¬â€ `none` OR `<checklist-ref>` with explicit justification. Per Ã‚Â§7, at most one auxiliary checklist.
+47:
+48:**Body structure (after required fields):**
+49:1. **Decision** Ã¢â‚¬â€ pass | conditional | block
+50:2. **Findings** Ã¢â‚¬â€ grouped by severity (BLOCKER Ã¢â€ â€™ MAJOR Ã¢â€ â€™ MINOR); each finding numbered.
+51:3. **Overall assessment** Ã¢â‚¬â€ 1-2 sentences.
+52:
+53:**Exception: bootstrap reviews** per Ã‚Â§9.
+54:
+55:## Ã‚Â§4 Ã¢â‚¬â€ Trigger moments (closed set)
+56:
+57:A rubric is proposed when ONE of these moments fires. Firing criteria are explicit; not judgment calls.
+58:
+59:1. **Pre-transition:** exit conditions for current lifecycle state appear satisfied. Propose BEFORE authoring any artifact owned by the next state.
+60:2. **Post-amendment:** a prior review returned findings, amendments were adopted, material content changed. Delta review required before advancing.
+61:3. **Mid-state material rewrite:** artifact reviewed at v0.N is now materially different at v0.(N+1). Materially different = Ã¢â€°Â¥30% text change OR any change to contract-bearing sections (Status, Authority, Rules, Scope, activation clauses, decision procedures).
+62:4. **State reentry:** session resumes and discovers a completed prior transition was never reviewed. Missed gate review required before continuing.
+63:5. **Multi-round design gates:** spec v0.N materially differs from reviewed v0.(N-1) per the rewrite criterion (Ã‚Â§4.3).
+64:6. **Bundle-scope completion:** multi-file subject reaches a cross-file consistency checkpoint.
+65:
+66:If any criterion fires, the lead MUST propose the review. Waiting for user prompt is a protocol violation.
+67:
+68:## Ã‚Â§5 Ã¢â‚¬â€ Validation ledger format
+69:
+70:Every rubric has a Validation history section. Append-only; one line per real use:
+160:Every phase declares a tier at intake. Tier governs review machinery applied to it. Higher tier = more discipline; lower tier = less overhead. Prevents small cleanup phases from inheriting full contract-setting review depth.
+161:
+162:### Tiers and review regime
+163:
+164:| Tier | Intake | Spec/Design gate | Build gate | Closeout |
+165:|------|--------|------------------|------------|----------|
+166:| **Micro** Ã¢â‚¬â€ wording tweaks, archive alignment, filename renames, single-doc spot fixes | skip | skip | 1 standard | subsumed into build |
+167:| **Small** Ã¢â‚¬â€ narrow change to one contract doc or coordinated 2-3-file set with localized impact | 1 standard | 1 standard | 1 standard | 1 standard |
+168:| **Standard+** Ã¢â‚¬â€ typical-to-large phase (new contracts, multi-stream, workspace-wide contract-setting) | dual | dual | 1 standard | dual |
+169:
+170:Tier selection is a judgment call at intake. Err toward the lighter tier when the change is docs-only, bounded in scope, and has no cross-contract implications.
+171:
+172:### Tier declaration Ã¢â‚¬â€ mandatory
+173:
+174:- Intake prompt file MUST include a `**Tier:**` field in frontmatter (`Micro` / `Small` / `Standard+`).
+175:- Tier declaration is the FIRST clarifying question in intake Q&A. Lead proposes a tier with rationale; user confirms or adjusts.
+176:- Tier locked at intake closure; mid-phase change requires a decision file.
+177:- **Default-deny:** intake without a declared tier cannot advance. `design Ã¢â€ â€™ build` gate reviewer treats tier-undeclared as automatic BLOCKER.
+178:
+
+ succeeded in 581ms:
+85:## Commit Preflight Protocol
+86:
+87:> **Every "Commit" step in this plan REQUIRES this preflight as the implicit Step 0.** Per `AGENTS.md` coding-conduct rule 5 + memory `feedback_commit_bundling_hook.md` (recurrent parallel-session staging contamination):
+88:
+89:1. Run `git status` (FULL output â€” no `head`/`grep` truncation that could swallow `M`/`R`/`RM` rows above the `??` block).
+90:2. Read every staged-row line. Confirm each `M`/`A`/`R`/`D` path is work this task authored.
+91:3. If pre-existing staged content from a parallel session is present, run `git restore --staged <path>` for each unrelated path BEFORE staging this task's files.
+92:4. Stage ONLY the files this task lists, using explicit paths (NEVER `git add -A` or `git add .`).
+93:5. Run `git status --short` to confirm the staged set matches expectations (only the listed task files).
+94:6. Then run `git commit`.
+95:
+96:The `.githooks/pre-commit` hook aborts on 2+ scope groups; intentional cross-scope bundles use `BUNDLE_OK=1 git commit ...`. The state/index milestone commits in Task 1, Task 15, and Task 17 span `project:hr-capabilities-skills-framework` + `projects-root` (because `projects/INDEX.md` is `projects-root` scope per `.githooks/pre-commit:42-44`); each declares `BUNDLE_OK=1` explicitly. No other commit point in this plan should require BUNDLE_OK.
+97:
+98:For brevity, "Commit" steps below show only `git add`/`git commit` lines â€” the preflight is implicit. If executing this plan and a preflight fails (unrelated staged content found, scope mix unexpected), HALT and surface to the user before proceeding.
+99:
+100:---
+327:git commit -m "feat(hr-mapping): scaffold project â€” functions.yaml, rubric.md (with tie-breakers), conftest fixtures"
+328:```
+329:
+330:- [ ] **Step 9: State milestone â€” `build-scaffolded`**
+331:
+332:Update `projects/hr-capabilities-skills-framework/state.md`:
+333:- `## Last updated` â€” date + "Phase 1.0 build started; scaffolding committed at <sha>"
+334:- `## Active task` â€” "Phase 1.0 build in progress; sub-state `build-scaffolded`; next: Task 2 (common utilities)"
+335:
+336:Update `projects/INDEX.md` HR row's `Last-touched` cell with the same one-liner.
+337:
+338:Then commit (cross-scope; BUNDLE_OK required because `projects/INDEX.md` is `projects-root` and `state.md` is `project:hr-capabilities-skills-framework`):
+339:
+340:```bash
+341:git add projects/hr-capabilities-skills-framework/state.md projects/INDEX.md
+342:BUNDLE_OK=1 git commit -m "docs(hr-mapping): state milestone build-scaffolded"
+343:```
+1583:    common.write_csv(tmp_path / "mapping_hr.csv", common.MAPPING_COLUMNS, [])
+1584:
+1585:
+1586:def test_strict_coverage_exits_1_on_uncovered_activity(tmp_path: Path, capsys):
+1587:    _setup_zero_coverage(tmp_path)
+1588:    rc = validate.main(["--data-dir", str(tmp_path), "--strict-coverage"])
+1589:    assert rc == 1
+1590:    captured = capsys.readouterr()
+1591:    # Strict-coverage failure message must go to stderr (build-gate consumers
+1592:    # rely on stream separation; stdout carries the advisory coverage block).
+1593:    assert "STRICT-COVERAGE: FAIL" in captured.err
+1594:    # Failure message must name at least one uncovered activity, not just say "fail".
+1595:    assert "7.1.1.1" in captured.err
+1596:
+1597:
+1598:def test_coverage_alone_exits_0_on_uncovered_activity(tmp_path: Path, capsys):
+1599:    _setup_zero_coverage(tmp_path)
+1600:    rc = validate.main(["--data-dir", str(tmp_path), "--coverage"])
+1601:    assert rc == 0  # advisory only
+1602:    captured = capsys.readouterr()
+1603:    assert "7.1.1.1" in captured.out
+1604:    # Advisory-only run must NOT emit the strict-coverage failure line on stderr.
+1605:    assert "STRICT-COVERAGE: FAIL" not in captured.err
+1606:```
+1607:
+1608:- [ ] **Step 2: Run tests to verify they fail**
+1609:
+1610:Run: `pytest projects/hr-capabilities-skills-framework/tests/test_coverage_report.py projects/hr-capabilities-skills-framework/tests/test_strict_coverage.py -v`
+1611:Expected: FAIL (`coverage_report` not defined).
+1612:
+1613:- [ ] **Step 3: Add coverage logic to validate.py**
+1614:
+1615:In `scripts/validate.py`, add:
+1616:
+1617:```python
+1618:def coverage_report(data_dir: Path) -> dict:
+1619:    """Return {activities_with_zero_accepted: [...], skills_with_zero_accepted: [...]}."""
+1620:    activities = common.read_csv(data_dir / "apqc_hcm_activities.csv")
+1621:    skills = common.read_csv(data_dir / "lightcast_hr_skills.csv")
+1622:    mapping = common.read_csv(data_dir / "mapping_hr.csv")
+1623:
+1624:    accepted = [r for r in mapping if r["status"] == "Accepted"]
+1625:    activities_with_accepted = {r["activity_id"] for r in accepted}
+1626:    skills_with_accepted = {r["skill_id"] for r in accepted}
+1627:
+1628:    return {
+1629:        "activities_with_zero_accepted": sorted(
+1630:            r["activity_id"] for r in activities if r["activity_id"] not in activities_with_accepted
+1631:        ),
+1632:        "skills_with_zero_accepted": sorted(
+1633:            r["skill_id"] for r in skills if r["skill_id"] not in skills_with_accepted
+1634:        ),
+1635:    }
+1636:```
+1637:
+1638:Ensure `import sys` is present at the top of `validate.py` (add if missing â€” `sys.stderr` is used below for the strict-coverage failure message).
+1639:
+1640:Then update `main()` to call coverage. Note: the advisory coverage report goes to stdout (operator-visible default behavior); the strict-coverage failure message goes to **stderr** so build-gate consumers can grep it without parsing the advisory output, and so it appears as an error stream in CI. The uncovered activity IDs are included in the failure message itself (not only in the advisory block) so the stderr line is self-contained:
+1641:
+1642:```python
+1643:    if args.coverage or args.strict_coverage:
+1644:        rep = coverage_report(args.data_dir)
+1645:        print("COVERAGE REPORT:")
+1646:        print(f"  Activities with 0 Accepted: {len(rep['activities_with_zero_accepted'])}")
+1647:        for aid in rep["activities_with_zero_accepted"]:
+1648:            print(f"    - {aid}")
+1649:        print(f"  Skills with 0 Accepted: {len(rep['skills_with_zero_accepted'])}")
+1650:        for sid in rep["skills_with_zero_accepted"]:
+1651:            print(f"    - {sid}")
+1652:        if args.strict_coverage and rep["activities_with_zero_accepted"]:
+1653:            uncovered = ", ".join(rep["activities_with_zero_accepted"])
+1654:            print(
+1655:                f"STRICT-COVERAGE: FAIL â€” activities with 0 Accepted mappings: {uncovered}",
+1656:                file=sys.stderr,
+1657:            )
+1658:            exit_code = 1
+1659:```
+1660:
+2685:git commit -m "test(hr-mapping): end-to-end pipeline smoke (synthetic xlsx â†’ export + sqlite)"
+2686:```
+2687:
+2688:- [ ] **Step 5: State milestone â€” `build-smoke-passing`**
+2689:
+2690:Update `projects/hr-capabilities-skills-framework/state.md`:
+2691:- `## Last updated` â€” date + "Phase 1.0 E2E smoke green at <sha>"
+2692:- `## Active task` â€” "Phase 1.0 build in progress; sub-state `build-smoke-passing`; next: Task 16 (README finalize)"
+2693:
+2694:Update `projects/INDEX.md` HR row's `Last-touched` cell with the same one-liner.
+2695:
+2696:```bash
+2697:git add projects/hr-capabilities-skills-framework/state.md projects/INDEX.md
+2698:BUNDLE_OK=1 git commit -m "docs(hr-mapping): state milestone build-smoke-passing"
+2699:```
+2869:| 9 | readout.md summarizes mappings/gaps/rubric tweaks/hooks | **awaiting build-end** â€” readout-template lands the structure |
+2870:| 10 | Standard-tier reviews complete | **dual-spec gate done; build standard-review pending after this plan executes; closeout dual review pending** |
+2871:
+2872:- [ ] **Step 3: Author `readout.md` from template**
+2873:
+2874:Copy `phase-1.0-hr-mapping-poc/readout-template.md` (created in Task 14) to `phase-1.0-hr-mapping-poc/readout.md` and fill each required section:
+2875:
+2876:- `## Mappings produced` â€” counts (synthetic-fixture pass; real-data ingest pending), per-status breakdown, coverage report summary from `validate.py --coverage`
+2877:- `## Coverage report` â€” output of `python -m scripts.validate --data-dir projects/hr-capabilities-skills-framework/data/ --coverage` (or noted as "deferred until real-data ingest" with reason)
+2878:- `## Colleague Review` â€” left as **TBD pending colleague session**, with explicit reference to `colleague-review-template.md` and the M4-required dated note + item-level disposition format
+2879:- `## Modularity hooks` â€” list of named extension seams declared (per spec Â§8 + Task 16 README contract)
+2880:- `## Open items` â€” carry-forward from spec Â§10 (xlsx locked by Excel, gitignored), plus any Errata entries accumulated during build
+2881:
+2882:The `readout.md` is the closeout-gate review subject â€” it must satisfy `docs/rubrics/build-closeout-standard.md` requirements before this phase advances to `closeout`.
+2883:
+2884:- [ ] **Step 4: Update state.md**
+2885:
+2886:Replace the relevant sections of `projects/hr-capabilities-skills-framework/state.md`:
+2887:
+2888:- `## Last updated` â€” date + brief one-line summary of plan execution result
+2889:- `## Active task` â€” "build complete (sub-state `build-complete`); readout authored; closeout review pending"
+2890:- `## Next 3 concrete actions` â€” 1) dispatch closeout review (Task 18), 2) ingest real source xlsx, 3) colleague review session
+2891:
+2892:- [ ] **Step 5: Update INDEX.md**
+2893:
+2894:In `projects/INDEX.md`, update the `hr-capabilities-skills-framework` row's `Last-touched` cell with the build-completion summary.
+2895:
+2896:- [ ] **Step 6: Commit**
+2897:
+2898:```bash
+2899:git add projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/readout.md \
+2900:        projects/hr-capabilities-skills-framework/state.md \
+2901:        projects/INDEX.md
+2902:BUNDLE_OK=1 git commit -m "docs(hr-mapping): build-complete â€” readout authored + state milestone build-complete"
+2903:```
+2904:
+2905:(BUNDLE_OK=1 because `projects/INDEX.md` is `projects-root` scope while the others are `project:hr-capabilities-skills-framework`.)
+2906:
+2907:---
+2908:
+2909:## Task 18: Closeout review dispatch (Standard tier â€” `build-closeout-standard`)
+2910:
+2911:> **Standard tier closeout gate.** Per `docs/rubrics/review-protocol.md` Â§12, Standard tier requires dual review at the closeout gate. This task dispatches pass-1; address findings and re-dispatch as pass-2 if BLOCK. Rubric file: `docs/rubrics/build-closeout-standard.md` (NOT `closeout-review-standard`, which does not exist).
+2912:
+2913:**Files:**
+2914:- Create: `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/codex-prompt-build-closeout-pass1-YYYY-MM-DD.md`
+2915:- Modify (review record appended): `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/readout.md`
+2916:
+2917:- [ ] **Step 1: Author the closeout review prompt**
+2918:
+2919:Use the build-plan-pass1 prompt at `codex-prompt-build-plan-pass1-2026-04-30.md` as a structural template (heading format, file lists, sentinel contract). Adjust:
+2920:
+2921:- Subject = `phase-1.0-hr-mapping-poc/readout.md` only
+2922:- Spec, plan, build artifacts cited as APPROVED dependencies (not subjects)
+2923:- Rubric = `build-closeout-standard` (cite focus areas from `docs/rubrics/build-closeout-standard.md`)
+2924:- Required output heading per `review-protocol.md` Â§3: `# YYYY-MM-DD â€” Codex Review [standard] [full] [rubric: build-closeout-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/readout.md]: hr-capabilities-skills-framework`
+2925:- Sentinel: `decision=pass,` or `decision=block,`
+2926:
+2927:- [ ] **Step 2: Dispatch via stdin pattern**
+2928:
+2929:Per memory `feedback_codex_stdin_blocker.md`, the `codex exec "..."` form hangs >50% via Claude Bash on Windows. Use:
+2930:
+2931:```bash
+2932:cat projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/codex-prompt-build-closeout-pass1-YYYY-MM-DD.md | codex exec --full-auto - 2>&1 | tee projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/codex-build-closeout-pass1-stdout-YYYY-MM-DD.log
+2933:```
+2934:
+2935:Codex will append the review block to `readout.md` and print a summary to stdout.
+2936:
+2937:- [ ] **Step 3: Address findings**
+2938:
+2939:If `decision=pass,`: proceed to Step 4.
+2940:If `decision=block,`: for each finding, decide adopt / reject / defer per `review-protocol.md` Â§3. Apply amendments inline to `readout.md` (or upstream artifacts if the finding is load-bearing). Author a delta-review prompt at `codex-prompt-build-closeout-pass2-YYYY-MM-DD.md` and re-dispatch. Repeat until PASS.
+2941:
+2942:- [ ] **Step 4: Commit closeout review record**
+2943:
+2944:```bash
+2945:git add projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/codex-prompt-build-closeout-pass1-YYYY-MM-DD.md \
+2946:        projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/codex-build-closeout-pass1-stdout-YYYY-MM-DD.log \
+2947:        projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/readout.md
+2948:git commit -m "review(hr-mapping): Codex build-closeout-standard pass-1 PASS"
+2949:```
+2950:
+2951:(Single-scope `project:hr-capabilities-skills-framework`; no BUNDLE_OK needed.)
+2952:
+2953:- [ ] **Step 5: State transition â€” `closeout`**
+2954:
+2955:Per `docs/project-lifecycle.md`, after closeout review PASS the project advances `build â†’ closeout`. Update:
+2956:
+2957:- `projects/hr-capabilities-skills-framework/state.md` â€” lifecycle reflected; `## Active task` = "closeout pending user approval to advance to archived"
+2958:- `projects/INDEX.md` â€” HR row `Lifecycle` column â†’ `closeout`; `Last-touched` cell updated
+2959:
+2977:# 2026-04-30 â€” Codex Review [standard] [full] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
+2978:
+2979:**Subject components:** Primary subject: `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md` only. Approved dependency cited for alignment, not re-reviewed: `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/spec.md` (dual-spec-gate pass-2 PASS at `daea687`). Supporting context cited but not reviewed as subject: intake prompt, post-pass2 resume note, project state/index, project `.gitignore`, lifecycle/rubric/protocol docs, `AGENTS.md`, `.githooks/pre-commit`, and `docs/rubrics/build-closeout-standard.md`.
+2980:
+2981:**Content-class clearance:** `internal` per `docs/operating-policies/data-classification.md`; Codex/Class 2 handling is permitted for workspace-internal planning files. Boundary consideration: raw source `.xlsx` files are gitignored and may contain colleague-name fragments, but they are not review subjects and were not read.
+2982:
+2983:**Auxiliary checklist:** none.
+2984:
+2985:**Pass:** 1 (full).
+2986:
+2987:**Decision:** block.
+2988:
+2989:**Findings (blocking):**
+2990:
+2991:M1. Commit points omit the mandatory staging-verification step before `git add` / `git commit`. `AGENTS.md:174` requires a full pre-commit `git status` read and unrelated staged-content check before any commit-class action, and `.githooks/pre-commit:4-6` explains the hook only aborts after mixed scopes are already staged. The plan's first commit block goes straight from `git add` to `git commit` (`plan.md:300-310`), the same pattern appears at the final state/index commit (`plan.md:2825-2829`), and no `git status` step appears anywhere in the plan. Suggested resolution: add a reusable commit preflight before every commit point, e.g. run `git status --short` or full `git status`, read all rows without truncation, unstage unrelated paths with `git restore --staged <path>`, then stage only the listed HR-scope files and commit.
+2992:
+2993:M2. The post-build transition path is incomplete: state/index are updated only once at the end, `readout.md` is not actually authored, and no `build-closeout-standard` dispatch is planned. The invocation requires state.md / INDEX.md milestone transitions at material points, but the plan only updates them in Task 17 after the full validation walk (`plan.md:2813-2829`). The file structure says `readout.md` is "Task 17 (filled at closeout)" (`plan.md:70-73`), but Task 17 only marks AC #9 as "awaiting build-end" (`plan.md:2810`) and then updates state/index; it never creates or fills `readout.md`. Task 17 also says closeout review is merely pending (`plan.md:2811`) and the plan contains no `build-closeout-standard` dispatch, even though that rubric exists as the build-to-closeout rubric (`docs/rubrics/build-closeout-standard.md:1-4`) and `closeout-review-standard` is not present. Suggested resolution: add explicit state/index updates after Task 1 (`build-scaffolded`), after Task 15 (`build-smoke-passing`), and after Task 17 (`build-complete`); add a step to fill `phase-1.0-hr-mapping-poc/readout.md` from the template; then dispatch the build-closeout review using `build-closeout-standard` and the stdin pattern (`cat prompt.md | codex exec --full-auto -`).
+2994:
+2995:M3. The M1 strict-coverage failure mode is not tested against stderr and the planned implementation prints the failure message to stdout. The required disposition asks for exact `--strict-coverage` behavior including exit code and stderr assertion; Task 8 declares the flag (`plan.md:1531-1536`) and tests only `rc == 1` for the strict case (`plan.md:1554-1557`). The implementation block uses plain `print("STRICT-COVERAGE: FAIL ...")` (`plan.md:1601-1612`), which writes to stdout, not stderr. Suggested resolution: update `validate.py` to emit strict-coverage failure text via `print(..., file=sys.stderr)` and extend `test_strict_coverage.py` to capture `capsys.err` and assert the failure message names the strict-coverage condition and at least one uncovered activity.
+2996:
+2997:**Minor (non-blocking):**
+2998:
+2999:m1. The placeholder scan found template fill-ins such as `<git sha or sha256 of the .xlsx>` (`plan.md:2434`), `<count>` (`plan.md:2473-2475`), and `<date, command, exit code>` (`plan.md:2497`). These are acceptable as operator-fill template fields, not executable placeholders. Keep them out of runnable command blocks when amending the plan.
+3000:
+3001:**Strengths:**
+3002:
+3003:The plan does a strong job decomposing the approved five-script architecture into separate tasks with concrete file paths, code sketches, and focused pytest coverage. The deferred spec-review items are mostly operationalized cleanly: M2 uses `agent:` / `human:` proposer prefixes without inventing a new status enum, M3 keeps fixture mode as the CI default with lazy Anthropic import, M4 introduces item-level colleague-review evidence, and M5 replaces the ambiguous round-trip with deterministic projection tests.
+3004:
+3005:**Overall assessment:**
+3006:
+3007:This is close to build-ready, but the current version would let execution skip workspace-required commit hygiene and reach the end of build without the documented state/readout/closeout-review transition machinery. Amend those plan-level process gaps and tighten the strict-coverage stderr assertion, then the design-to-build gate should be straightforward to clear on delta review.
+3008:
+3009:decision=block,
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'rg -n "<[''^>]+>" projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md' in C:\Users\lukem\Desktop\claude-workspace
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content docs/rubrics/build-closeout-standard.md | ForEach-Object { $i++; if ($i -ge 1 -and $i -le 20) { '"'{0}:{1}' -f "'$i, $_ } }' in C:\Users\lukem\Desktop\claude-workspace
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Test-Path docs/rubrics/build-plan-standard.md; if (Test-Path docs/rubrics/build-plan-standard.md) { $i=0; Get-Content docs/rubrics/build-plan-standard.md | ForEach-Object { $i++; if ($i -le 12) { '"'{0}:{1}' -f "'$i, $_ } } }' in C:\Users\lukem\Desktop\claude-workspace
+ succeeded in 472ms:
+1:# Build â†’ Closeout Standard Review Rubric
+2:
+3:**Rubric ID:** build-closeout-standard
+4:**Gate:** `build â†’ closeout` â€” per `docs/project-lifecycle.md` Â§Review Subject by Gate. Review subject = implementation evidence (code, tests, verification results, diffs, state updates).
+5:**Mode:** standard
+6:**Status:** draft
+7:**Lifecycle version:** v1
+8:**Authority:** Gate definitions canonical in lifecycle; protocol canonical in review-protocol.md.
+9:**Last reviewed:** 2026-04-28
+10:
+11:## Purpose
+12:
+13:Verify the built implementation matches the spec + plan, passes verification, and leaves the workspace in a consistent state. This rubric will activate when Phase 2+ work begins shipping code.
+14:
+15:## Focus areas
+16:
+17:1. **Spec alignment** â€” does the built artifact deliver every in-scope spec requirement? Flag features claimed-in-spec, missing-in-implementation.
+18:2. **Plan fidelity** â€” did execution follow the plan or diverge? Documented deviations OK; undocumented drift flagged.
+19:3. **Test coverage** â€” do tests exist for all behavior changes? Do tests actually test behavior (not just mock interactions)?
+20:4. **Verification results** â€” did all plan-specified verifications run and pass? Partial passes or skipped tests = flag.
+
+ succeeded in 503ms:
+20:| **M2** | Rationale optional on `Proposed`; agent can produce evidence-light proposals | **BAKE IN** — Task 5 schema validator requires non-empty rationale on Proposed rows where `proposed_by` starts with prefix `agent:`; manual-seed rows (proposed_by `human:<handle>`) may have blank rationale |
+91:3. If pre-existing staged content from a parallel session is present, run `git restore --staged <path>` for each unrelated path BEFORE staging this task's files.
+333:- `## Last updated` — date + "Phase 1.0 build started; scaffolding committed at <sha>"
+479:    """Per spec §5.1: lc_<lightcast_id> when present; else lc_<sha256_12(name|category)>."""
+492:    """Per spec §5.3: <activity_id>__<skill_id>; both components must not contain '__'."""
+775:    """If a `~$<name>.xlsx` lockfile sits next to the source, ingest should warn clearly."""
+957:        rid = row.get("mapping_id", f"<row {i}>")
+2480:- Commit / file hash: <git sha or sha256 of the .xlsx>
+2481:- Mappings count at review time: <N Accepted / N Rejected / N Proposed pending>
+2497:- Colleague: <name> — <date>
+2498:- Owner (Luke): <date>
+2519:- Activities with 0 Accepted: <count> — list:
+2520:- Skills with 0 Accepted: <count> — list:
+2521:- `validate.py --strict-coverage` exit code: <0 | 1>
+2529:- Resulting changes committed in: <commit refs>
+2543:- Full pytest run: <date, command, exit code>
+2691:- `## Last updated` — date + "Phase 1.0 E2E smoke green at <sha>"
+2726:**Close Excel before running ingest.** Open files leave `~$<name>.xlsx` lockfiles which can cause openpyxl to fail with a confusing error.
+2767:(`cd projects/hr-capabilities-skills-framework && python -m scripts.<x>` also works if `scripts/` is treated as a package on `PYTHONPATH`.)
+2773:- `fixture` (default) — reads `HR_MAPPING_LLM_FIXTURE=<path/to/fixture.json>`. CI uses this.
+2815:- `scripts/ingest_xlsx.py` — add a sibling `ingest_lightcast_<function>` and `ingest_apqc_<function>` if the source workbook column shapes differ. Wire into `main()` dispatch.
+2969:> Errata pattern (per AGENTS.md): if a step is discovered to be wrong but execution can continue, append entries here rather than silently editing the original. Format: `E<n>: [Task N.M] — <what was planned> → <what was actually done and why>`.
+2991:M1. Commit points omit the mandatory staging-verification step before `git add` / `git commit`. `AGENTS.md:174` requires a full pre-commit `git status` read and unrelated staged-content check before any commit-class action, and `.githooks/pre-commit:4-6` explains the hook only aborts after mixed scopes are already staged. The plan's first commit block goes straight from `git add` to `git commit` (`plan.md:300-310`), the same pattern appears at the final state/index commit (`plan.md:2825-2829`), and no `git status` step appears anywhere in the plan. Suggested resolution: add a reusable commit preflight before every commit point, e.g. run `git status --short` or full `git status`, read all rows without truncation, unstage unrelated paths with `git restore --staged <path>`, then stage only the listed HR-scope files and commit.
+2999:m1. The placeholder scan found template fill-ins such as `<git sha or sha256 of the .xlsx>` (`plan.md:2434`), `<count>` (`plan.md:2473-2475`), and `<date, command, exit code>` (`plan.md:2497`). These are acceptable as operator-fill template fields, not executable placeholders. Keep them out of runnable command blocks when amending the plan.
+
+ succeeded in 497ms:
+True
+1:# Build Plan Standard Review Rubric
+2:
+3:**Rubric ID:** build-plan-standard
+4:**Gate:** `design â†’ build` â€” per `docs/project-lifecycle.md` Â§Review Subject by Gate. Review subject = implementation plan (post-spec-approved; spec has passed `design-spec-standard` at the within-design checkpoint).
+5:**Mode:** standard
+6:**Status:** active
+7:**Lifecycle version:** v1
+8:**Authority:** Gate definitions + review subject canonical in `docs/project-lifecycle.md`. Shared protocol canonical in `docs/rubrics/review-protocol.md`. Inherits focus-area structure from retired `design-build-standard` (retired 2026-04-23 at Phase 1.2H; see that file for deprecation context).
+9:**Last reviewed:** 2026-04-23
+10:
+11:## Purpose
+12:
+
+codex
+The amended evidence closes the three blocking items: the preflight is now universal, state/readout/closeout transitions are present, and strict coverage is routed and asserted on stderr. I’m appending the pass-2 delta record now.
+apply patch
+patch: completed
+C:\Users\lukem\Desktop\claude-workspace\projects\hr-capabilities-skills-framework\phase-1.0-hr-mapping-poc\plan.md
+diff --git a/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md b/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+index 55ef6caa4411cdf3708ffef5eb9a55ada6f66ffa..a036e76dfe3e100be9fad94af290a7806ea5579e
+--- a/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
++++ b/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+@@ -3007,3 +3007,34 @@
+ This is close to build-ready, but the current version would let execution skip workspace-required commit hygiene and reach the end of build without the documented state/readout/closeout-review transition machinery. Amend those plan-level process gaps and tighten the strict-coverage stderr assertion, then the design-to-build gate should be straightforward to clear on delta review.
+ 
+ decision=block,
++
++# 2026-04-30 — Codex Review [standard] [delta] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
++
++**Subject components:** `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md` only (delta scope: amendments from `57552ad` to `4fb6fcf`).
++
++**Content-class clearance:** `internal`.
++
++**Auxiliary checklist:** none.
++
++**Pass:** 2 (delta).
++
++**Pass-1 reference:** `# 2026-04-30 — Codex Review [standard] [full] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework`; verdict `block`.
++
++**Decision:** pass.
++
++**Closure summary table:**
++
++| Finding | Status | Evidence (file:line) |
++|---|---|---|
++| M1 | CLOSED | The new `Commit Preflight Protocol` exists and declares every "Commit" step requires it as implicit Step 0 (`plan.md:85-98`). The six-step protocol covers full `git status`, row-by-row staged review, unrelated staged-content unstaging, explicit-path staging, `git status --short` confirmation, and commit (`plan.md:87-94`). It also names the `BUNDLE_OK=1` carve-out and correct scope groups, `project:hr-capabilities-skills-framework` plus `projects-root` (`plan.md:96`; `.githooks/pre-commit:36-44`), and includes the HALT-on-failure clause (`plan.md:98`). |
++| M2 | CLOSED | Task 1 adds the `build-scaffolded` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:330-343`). Task 15 adds the `build-smoke-passing` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:2688-2699`). Task 17 authors `readout.md` from the template and fills Mappings produced, Coverage report, Colleague Review, Modularity hooks, and Open items; it names `readout.md` as the closeout-gate subject under `build-closeout-standard` (`plan.md:2872-2882`) and commits readout/state/index with justified `BUNDLE_OK=1` (`plan.md:2896-2905`). Task 18 dispatches closeout review with exact rubric file `docs/rubrics/build-closeout-standard.md`, acknowledges Standard-tier closeout dual review, uses stdin dispatch, includes a findings loop, commits the review record as single-scope HR, and then performs the `build -> closeout` lifecycle transition with state/index and `BUNDLE_OK=1` (`plan.md:2909-2958`; `docs/rubrics/build-closeout-standard.md:1-4`; `docs/rubrics/review-protocol.md:164-168`; `docs/project-lifecycle.md:22-48`, `docs/project-lifecycle.md:81-89`). |
++| M3 | CLOSED | Task 8 now requires `import sys` for `sys.stderr` (`plan.md:1638`), sends the strict-coverage failure to stderr with uncovered activity IDs included in the same message (`plan.md:1640-1657`), updates `test_strict_coverage_exits_1_on_uncovered_activity` to accept `capsys` and assert both `STRICT-COVERAGE: FAIL` and `7.1.1.1` in `captured.err` (`plan.md:1586-1595`), and adds the advisory-only negative stderr assertion (`plan.md:1598-1605`). |
++| m1 | CLOSED | No new executable placeholder tokens were introduced in the amendment command blocks. The remaining angle-bracket markers in the amended sections are operator-fill text such as `<sha>` in state-update prose (`plan.md:333`, `plan.md:2691`) or the pre-existing non-executable placeholders already classified as acceptable in pass 1 (`plan.md:2997-2999`). |
++
++**Findings (if block):** none.
++
++**Strengths (if any):** The amendment is tightly targeted to the pass-1 findings and keeps the reusable commit hygiene rule centralized instead of duplicating it across every task.
++
++**Overall assessment:** Pass-1 M1, M2, and M3 are closed with direct plan amendments and cross-checkable supporting references. I found no new delta-scope defects or executable-placeholder regressions, so the design-to-build gate can advance.
++
++decision=pass,
+
+diff --git a/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md b/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+index 55ef6caa4411cdf3708ffef5eb9a55ada6f66ffa..a036e76dfe3e100be9fad94af290a7806ea5579e
+--- a/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
++++ b/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+@@ -3007,3 +3007,34 @@
+ This is close to build-ready, but the current version would let execution skip workspace-required commit hygiene and reach the end of build without the documented state/readout/closeout-review transition machinery. Amend those plan-level process gaps and tighten the strict-coverage stderr assertion, then the design-to-build gate should be straightforward to clear on delta review.
+ 
+ decision=block,
++
++# 2026-04-30 — Codex Review [standard] [delta] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
++
++**Subject components:** `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md` only (delta scope: amendments from `57552ad` to `4fb6fcf`).
++
++**Content-class clearance:** `internal`.
++
++**Auxiliary checklist:** none.
++
++**Pass:** 2 (delta).
++
++**Pass-1 reference:** `# 2026-04-30 — Codex Review [standard] [full] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework`; verdict `block`.
++
++**Decision:** pass.
++
++**Closure summary table:**
++
++| Finding | Status | Evidence (file:line) |
++|---|---|---|
++| M1 | CLOSED | The new `Commit Preflight Protocol` exists and declares every "Commit" step requires it as implicit Step 0 (`plan.md:85-98`). The six-step protocol covers full `git status`, row-by-row staged review, unrelated staged-content unstaging, explicit-path staging, `git status --short` confirmation, and commit (`plan.md:87-94`). It also names the `BUNDLE_OK=1` carve-out and correct scope groups, `project:hr-capabilities-skills-framework` plus `projects-root` (`plan.md:96`; `.githooks/pre-commit:36-44`), and includes the HALT-on-failure clause (`plan.md:98`). |
++| M2 | CLOSED | Task 1 adds the `build-scaffolded` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:330-343`). Task 15 adds the `build-smoke-passing` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:2688-2699`). Task 17 authors `readout.md` from the template and fills Mappings produced, Coverage report, Colleague Review, Modularity hooks, and Open items; it names `readout.md` as the closeout-gate subject under `build-closeout-standard` (`plan.md:2872-2882`) and commits readout/state/index with justified `BUNDLE_OK=1` (`plan.md:2896-2905`). Task 18 dispatches closeout review with exact rubric file `docs/rubrics/build-closeout-standard.md`, acknowledges Standard-tier closeout dual review, uses stdin dispatch, includes a findings loop, commits the review record as single-scope HR, and then performs the `build -> closeout` lifecycle transition with state/index and `BUNDLE_OK=1` (`plan.md:2909-2958`; `docs/rubrics/build-closeout-standard.md:1-4`; `docs/rubrics/review-protocol.md:164-168`; `docs/project-lifecycle.md:22-48`, `docs/project-lifecycle.md:81-89`). |
++| M3 | CLOSED | Task 8 now requires `import sys` for `sys.stderr` (`plan.md:1638`), sends the strict-coverage failure to stderr with uncovered activity IDs included in the same message (`plan.md:1640-1657`), updates `test_strict_coverage_exits_1_on_uncovered_activity` to accept `capsys` and assert both `STRICT-COVERAGE: FAIL` and `7.1.1.1` in `captured.err` (`plan.md:1586-1595`), and adds the advisory-only negative stderr assertion (`plan.md:1598-1605`). |
++| m1 | CLOSED | No new executable placeholder tokens were introduced in the amendment command blocks. The remaining angle-bracket markers in the amended sections are operator-fill text such as `<sha>` in state-update prose (`plan.md:333`, `plan.md:2691`) or the pre-existing non-executable placeholders already classified as acceptable in pass 1 (`plan.md:2997-2999`). |
++
++**Findings (if block):** none.
++
++**Strengths (if any):** The amendment is tightly targeted to the pass-1 findings and keeps the reusable commit hygiene rule centralized instead of duplicating it across every task.
++
++**Overall assessment:** Pass-1 M1, M2, and M3 are closed with direct plan amendments and cross-checkable supporting references. I found no new delta-scope defects or executable-placeholder regressions, so the design-to-build gate can advance.
++
++decision=pass,
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md -Tail 45' in C:\Users\lukem\Desktop\claude-workspace
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git diff -- projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md' in C:\Users\lukem\Desktop\claude-workspace
+ succeeded in 376ms:
+diff --git a/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md b/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+index b68de1a..a036e76 100644
+--- a/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
++++ b/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+@@ -2972,7 +2972,7 @@ BUNDLE_OK=1 git commit -m "docs(hr-mapping): closeout gate PASS — lifecycle bu
+ 
+ ---
+ 
+-*Plan authored by Claude Code, 2026-04-30, against `phase-1.0-hr-mapping-poc/spec.md` (post pass-2 PASS at `daea687`). Plan-phase inputs M1, M2, M3, M4, M5, m2 baked in per the disposition table; m1 deferred. Codex `build-plan-standard` pass-1 review BLOCK (M1, M2, M3) at `57552ad`; amendments adopted in-place at `<post-amendment sha>`: M1 → Commit Preflight Protocol section + universal applicability; M2 → state milestones at Tasks 1/15/17, readout-authoring step in Task 17, new Task 18 (closeout review dispatch via build-closeout-standard); M3 → strict-coverage failure to stderr + test asserts on capsys.err. Awaiting pass-2 delta review.*
++*Plan authored by Claude Code, 2026-04-30, against `phase-1.0-hr-mapping-poc/spec.md` (post pass-2 PASS at `daea687`). Plan-phase inputs M1, M2, M3, M4, M5, m2 baked in per the disposition table; m1 deferred. Codex `build-plan-standard` pass-1 review BLOCK (M1, M2, M3) at `57552ad`; amendments adopted in-place at `4fb6fcf`: M1 → Commit Preflight Protocol section + universal applicability; M2 → state milestones at Tasks 1/15/17, readout-authoring step in Task 17, new Task 18 (closeout review dispatch via build-closeout-standard); M3 → strict-coverage failure to stderr + test asserts on capsys.err. Awaiting pass-2 delta review.*
+ 
+ # 2026-04-30 — Codex Review [standard] [full] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
+ 
+@@ -3007,3 +3007,34 @@ The plan does a strong job decomposing the approved five-script architecture int
+ This is close to build-ready, but the current version would let execution skip workspace-required commit hygiene and reach the end of build without the documented state/readout/closeout-review transition machinery. Amend those plan-level process gaps and tighten the strict-coverage stderr assertion, then the design-to-build gate should be straightforward to clear on delta review.
+ 
+ decision=block,
++
++# 2026-04-30 — Codex Review [standard] [delta] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
++
++**Subject components:** `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md` only (delta scope: amendments from `57552ad` to `4fb6fcf`).
++
++**Content-class clearance:** `internal`.
++
++**Auxiliary checklist:** none.
++
++**Pass:** 2 (delta).
++
++**Pass-1 reference:** `# 2026-04-30 — Codex Review [standard] [full] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework`; verdict `block`.
++
++**Decision:** pass.
++
++**Closure summary table:**
++
++| Finding | Status | Evidence (file:line) |
++|---|---|---|
++| M1 | CLOSED | The new `Commit Preflight Protocol` exists and declares every "Commit" step requires it as implicit Step 0 (`plan.md:85-98`). The six-step protocol covers full `git status`, row-by-row staged review, unrelated staged-content unstaging, explicit-path staging, `git status --short` confirmation, and commit (`plan.md:87-94`). It also names the `BUNDLE_OK=1` carve-out and correct scope groups, `project:hr-capabilities-skills-framework` plus `projects-root` (`plan.md:96`; `.githooks/pre-commit:36-44`), and includes the HALT-on-failure clause (`plan.md:98`). |
++| M2 | CLOSED | Task 1 adds the `build-scaffolded` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:330-343`). Task 15 adds the `build-smoke-passing` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:2688-2699`). Task 17 authors `readout.md` from the template and fills Mappings produced, Coverage report, Colleague Review, Modularity hooks, and Open items; it names `readout.md` as the closeout-gate subject under `build-closeout-standard` (`plan.md:2872-2882`) and commits readout/state/index with justified `BUNDLE_OK=1` (`plan.md:2896-2905`). Task 18 dispatches closeout review with exact rubric file `docs/rubrics/build-closeout-standard.md`, acknowledges Standard-tier closeout dual review, uses stdin dispatch, includes a findings loop, commits the review record as single-scope HR, and then performs the `build -> closeout` lifecycle transition with state/index and `BUNDLE_OK=1` (`plan.md:2909-2958`; `docs/rubrics/build-closeout-standard.md:1-4`; `docs/rubrics/review-protocol.md:164-168`; `docs/project-lifecycle.md:22-48`, `docs/project-lifecycle.md:81-89`). |
++| M3 | CLOSED | Task 8 now requires `import sys` for `sys.stderr` (`plan.md:1638`), sends the strict-coverage failure to stderr with uncovered activity IDs included in the same message (`plan.md:1640-1657`), updates `test_strict_coverage_exits_1_on_uncovered_activity` to accept `capsys` and assert both `STRICT-COVERAGE: FAIL` and `7.1.1.1` in `captured.err` (`plan.md:1586-1595`), and adds the advisory-only negative stderr assertion (`plan.md:1598-1605`). |
++| m1 | CLOSED | No new executable placeholder tokens were introduced in the amendment command blocks. The remaining angle-bracket markers in the amended sections are operator-fill text such as `<sha>` in state-update prose (`plan.md:333`, `plan.md:2691`) or the pre-existing non-executable placeholders already classified as acceptable in pass 1 (`plan.md:2997-2999`). |
++
++**Findings (if block):** none.
++
++**Strengths (if any):** The amendment is tightly targeted to the pass-1 findings and keeps the reusable commit hygiene rule centralized instead of duplicating it across every task.
++
++**Overall assessment:** Pass-1 M1, M2, and M3 are closed with direct plan amendments and cross-checkable supporting references. I found no new delta-scope defects or executable-placeholder regressions, so the design-to-build gate can advance.
++
++decision=pass,
+warning: in the working copy of 'projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md', LF will be replaced by CRLF the next time Git touches it
+
+ succeeded in 402ms:
+
+**Minor (non-blocking):**
+
+m1. The placeholder scan found template fill-ins such as `<git sha or sha256 of the .xlsx>` (`plan.md:2434`), `<count>` (`plan.md:2473-2475`), and `<date, command, exit code>` (`plan.md:2497`). These are acceptable as operator-fill template fields, not executable placeholders. Keep them out of runnable command blocks when amending the plan.
+
+**Strengths:**
+
+The plan does a strong job decomposing the approved five-script architecture into separate tasks with concrete file paths, code sketches, and focused pytest coverage. The deferred spec-review items are mostly operationalized cleanly: M2 uses `agent:` / `human:` proposer prefixes without inventing a new status enum, M3 keeps fixture mode as the CI default with lazy Anthropic import, M4 introduces item-level colleague-review evidence, and M5 replaces the ambiguous round-trip with deterministic projection tests.
+
+**Overall assessment:**
+
+This is close to build-ready, but the current version would let execution skip workspace-required commit hygiene and reach the end of build without the documented state/readout/closeout-review transition machinery. Amend those plan-level process gaps and tighten the strict-coverage stderr assertion, then the design-to-build gate should be straightforward to clear on delta review.
+
+decision=block,
+
+# 2026-04-30 â€” Codex Review [standard] [delta] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
+
+**Subject components:** `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md` only (delta scope: amendments from `57552ad` to `4fb6fcf`).
+
+**Content-class clearance:** `internal`.
+
+**Auxiliary checklist:** none.
+
+**Pass:** 2 (delta).
+
+**Pass-1 reference:** `# 2026-04-30 â€” Codex Review [standard] [full] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework`; verdict `block`.
+
+**Decision:** pass.
+
+**Closure summary table:**
+
+| Finding | Status | Evidence (file:line) |
+|---|---|---|
+| M1 | CLOSED | The new `Commit Preflight Protocol` exists and declares every "Commit" step requires it as implicit Step 0 (`plan.md:85-98`). The six-step protocol covers full `git status`, row-by-row staged review, unrelated staged-content unstaging, explicit-path staging, `git status --short` confirmation, and commit (`plan.md:87-94`). It also names the `BUNDLE_OK=1` carve-out and correct scope groups, `project:hr-capabilities-skills-framework` plus `projects-root` (`plan.md:96`; `.githooks/pre-commit:36-44`), and includes the HALT-on-failure clause (`plan.md:98`). |
+| M2 | CLOSED | Task 1 adds the `build-scaffolded` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:330-343`). Task 15 adds the `build-smoke-passing` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:2688-2699`). Task 17 authors `readout.md` from the template and fills Mappings produced, Coverage report, Colleague Review, Modularity hooks, and Open items; it names `readout.md` as the closeout-gate subject under `build-closeout-standard` (`plan.md:2872-2882`) and commits readout/state/index with justified `BUNDLE_OK=1` (`plan.md:2896-2905`). Task 18 dispatches closeout review with exact rubric file `docs/rubrics/build-closeout-standard.md`, acknowledges Standard-tier closeout dual review, uses stdin dispatch, includes a findings loop, commits the review record as single-scope HR, and then performs the `build -> closeout` lifecycle transition with state/index and `BUNDLE_OK=1` (`plan.md:2909-2958`; `docs/rubrics/build-closeout-standard.md:1-4`; `docs/rubrics/review-protocol.md:164-168`; `docs/project-lifecycle.md:22-48`, `docs/project-lifecycle.md:81-89`). |
+| M3 | CLOSED | Task 8 now requires `import sys` for `sys.stderr` (`plan.md:1638`), sends the strict-coverage failure to stderr with uncovered activity IDs included in the same message (`plan.md:1640-1657`), updates `test_strict_coverage_exits_1_on_uncovered_activity` to accept `capsys` and assert both `STRICT-COVERAGE: FAIL` and `7.1.1.1` in `captured.err` (`plan.md:1586-1595`), and adds the advisory-only negative stderr assertion (`plan.md:1598-1605`). |
+| m1 | CLOSED | No new executable placeholder tokens were introduced in the amendment command blocks. The remaining angle-bracket markers in the amended sections are operator-fill text such as `<sha>` in state-update prose (`plan.md:333`, `plan.md:2691`) or the pre-existing non-executable placeholders already classified as acceptable in pass 1 (`plan.md:2997-2999`). |
+
+**Findings (if block):** none.
+
+**Strengths (if any):** The amendment is tightly targeted to the pass-1 findings and keeps the reusable commit hygiene rule centralized instead of duplicating it across every task.
+
+**Overall assessment:** Pass-1 M1, M2, and M3 are closed with direct plan amendments and cross-checkable supporting references. I found no new delta-scope defects or executable-placeholder regressions, so the design-to-build gate can advance.
+
+decision=pass,
+
+diff --git a/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md b/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+index 55ef6caa4411cdf3708ffef5eb9a55ada6f66ffa..a036e76dfe3e100be9fad94af290a7806ea5579e
+--- a/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
++++ b/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+@@ -3007,3 +3007,34 @@
+ This is close to build-ready, but the current version would let execution skip workspace-required commit hygiene and reach the end of build without the documented state/readout/closeout-review transition machinery. Amend those plan-level process gaps and tighten the strict-coverage stderr assertion, then the design-to-build gate should be straightforward to clear on delta review.
+ 
+ decision=block,
++
++# 2026-04-30 — Codex Review [standard] [delta] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
++
++**Subject components:** `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md` only (delta scope: amendments from `57552ad` to `4fb6fcf`).
++
++**Content-class clearance:** `internal`.
++
++**Auxiliary checklist:** none.
++
++**Pass:** 2 (delta).
++
++**Pass-1 reference:** `# 2026-04-30 — Codex Review [standard] [full] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework`; verdict `block`.
++
++**Decision:** pass.
++
++**Closure summary table:**
++
++| Finding | Status | Evidence (file:line) |
++|---|---|---|
++| M1 | CLOSED | The new `Commit Preflight Protocol` exists and declares every "Commit" step requires it as implicit Step 0 (`plan.md:85-98`). The six-step protocol covers full `git status`, row-by-row staged review, unrelated staged-content unstaging, explicit-path staging, `git status --short` confirmation, and commit (`plan.md:87-94`). It also names the `BUNDLE_OK=1` carve-out and correct scope groups, `project:hr-capabilities-skills-framework` plus `projects-root` (`plan.md:96`; `.githooks/pre-commit:36-44`), and includes the HALT-on-failure clause (`plan.md:98`). |
++| M2 | CLOSED | Task 1 adds the `build-scaffolded` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:330-343`). Task 15 adds the `build-smoke-passing` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:2688-2699`). Task 17 authors `readout.md` from the template and fills Mappings produced, Coverage report, Colleague Review, Modularity hooks, and Open items; it names `readout.md` as the closeout-gate subject under `build-closeout-standard` (`plan.md:2872-2882`) and commits readout/state/index with justified `BUNDLE_OK=1` (`plan.md:2896-2905`). Task 18 dispatches closeout review with exact rubric file `docs/rubrics/build-closeout-standard.md`, acknowledges Standard-tier closeout dual review, uses stdin dispatch, includes a findings loop, commits the review record as single-scope HR, and then performs the `build -> closeout` lifecycle transition with state/index and `BUNDLE_OK=1` (`plan.md:2909-2958`; `docs/rubrics/build-closeout-standard.md:1-4`; `docs/rubrics/review-protocol.md:164-168`; `docs/project-lifecycle.md:22-48`, `docs/project-lifecycle.md:81-89`). |
++| M3 | CLOSED | Task 8 now requires `import sys` for `sys.stderr` (`plan.md:1638`), sends the strict-coverage failure to stderr with uncovered activity IDs included in the same message (`plan.md:1640-1657`), updates `test_strict_coverage_exits_1_on_uncovered_activity` to accept `capsys` and assert both `STRICT-COVERAGE: FAIL` and `7.1.1.1` in `captured.err` (`plan.md:1586-1595`), and adds the advisory-only negative stderr assertion (`plan.md:1598-1605`). |
++| m1 | CLOSED | No new executable placeholder tokens were introduced in the amendment command blocks. The remaining angle-bracket markers in the amended sections are operator-fill text such as `<sha>` in state-update prose (`plan.md:333`, `plan.md:2691`) or the pre-existing non-executable placeholders already classified as acceptable in pass 1 (`plan.md:2997-2999`). |
++
++**Findings (if block):** none.
++
++**Strengths (if any):** The amendment is tightly targeted to the pass-1 findings and keeps the reusable commit hygiene rule centralized instead of duplicating it across every task.
++
++**Overall assessment:** Pass-1 M1, M2, and M3 are closed with direct plan amendments and cross-checkable supporting references. I found no new delta-scope defects or executable-placeholder regressions, so the design-to-build gate can advance.
++
++decision=pass,
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n \"Codex Review \\[standard\\] \\[delta\\]|decision=pass,\" projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md; git status --short" in C:\Users\lukem\Desktop\claude-workspace
+ succeeded in 456ms:
+2925:- Sentinel: `decision=pass,` or `decision=block,`
+2939:If `decision=pass,`: proceed to Step 4.
+3011:# 2026-04-30 — Codex Review [standard] [delta] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
+3040:decision=pass,
+ M .infra/wiki/scripts/compile.py
+ M .infra/wiki/scripts/config.py
+ M .infra/wiki/scripts/consistency.py
+ M .infra/wiki/scripts/lint.py
+ M .infra/wiki/scripts/query.py
+ M .infra/wiki/scripts/rebuild.py
+ M .infra/wiki/scripts/views.py
+ M .infra/wiki/tests/conftest.py
+ M .infra/wiki/tests/test_compile_emits_events.py
+ M .infra/wiki/tests/test_cross_class.py
+ M .infra/wiki/tests/test_query_degraded.py
+ M .infra/wiki/tests/test_views.py
+ D VAULT/knowledge/concepts/.gitkeep
+ D VAULT/knowledge/concepts/deterministic-query-fallback.md
+ D VAULT/knowledge/concepts/event-log-grade-state.md
+ D VAULT/knowledge/concepts/evidence-first-operationalization.md
+ D VAULT/knowledge/concepts/forward-validation-through-real-gates.md
+ D VAULT/knowledge/concepts/framework-adaptation-multi-agent.md
+ D VAULT/knowledge/concepts/multi-agent-knowledge-management.md
+ D VAULT/knowledge/concepts/pipeline-ceiling-documentation.md
+ D VAULT/knowledge/concepts/pointer-first-retrieval.md
+ D VAULT/knowledge/concepts/source-of-truth-matrix.md
+ D VAULT/knowledge/concepts/sqlite-rebuildable-read-model.md
+ D VAULT/knowledge/concepts/structured-placeholder-positioning.md
+ D VAULT/knowledge/connections/.gitkeep
+ D VAULT/knowledge/connections/event-sourcing-for-wiki-grades.md
+ D VAULT/knowledge/connections/operationalization-before-rearchitecture.md
+ D VAULT/knowledge/connections/skills-wiki-complementarity.md
+ M VAULT/knowledge/grades.md
+ M VAULT/knowledge/index.md
+ M VAULT/raw/_index.json
+ M VAULT/raw/internal/team-takeaways/2026-04-29-a3-hybrid-kb-taxonomy-redesign.md
+ M projects/archive/INDEX.md
+ D projects/archive/ai-training-framework/my-project/.pytest_cache/.gitignore
+ D projects/archive/ai-training-framework/my-project/.pytest_cache/CACHEDIR.TAG
+ D projects/archive/ai-training-framework/my-project/.pytest_cache/README.md
+ D projects/archive/ai-training-framework/my-project/.pytest_cache/v/cache/lastfailed
+ D projects/archive/ai-training-framework/my-project/.pytest_cache/v/cache/nodeids
+ M projects/git-worktree-integration/phase-1.0-intake/working-CLAUDE.md
+ M projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+ M projects/token-limit-optimization/phase-1.0-intake-and-evaluation/intake-prompt.md
+ M projects/token-limit-optimization/phase-2.6-telemetry/readout.md
+ M projects/tracker-state-extension/phase-1.0-tracker-state/working-CLAUDE.md
+ M projects/tracker-state-extension/state.md
+ M projects/wiki-scripts-taxonomy-impl/phase-1.0-impl/intake-prompt.md
+?? .infra/scripts/.infra/
+?? .infra/wiki/scripts/migrations/2026_04_25_005_taxonomy_families.py
+?? .infra/wiki/tests/test_taxonomy_activation.py
+?? VAULT/knowledge/procedural/
+?? VAULT/knowledge/semantic/
+?? VAULT/knowledge/triggers.md
+?? VAULT/raw/internal/team-takeaways/2026-04-29-tracker-state-extension-closeout.md
+?? docs/decisions/2026-04-29-wiki-taxonomy-activation.md
+?? projects/archive/hybrid-knowledge-base-operationalization/
+?? "projects/hr-capabilities-skills-framework/hr-skills-framework_prompt-working file.md"
+?? projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/codex-build-plan-pass2-stdout-2026-04-30.log
+?? projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/codex-prompt-build-plan-pass2-2026-04-30.md
+?? projects/kb-consultation-skills-impl/phase-1.0-impl/build-review-request-2026-04-30.md
+?? projects/kb-consultation-skills-impl/phase-1.0-impl/claude-review-note-2026-04-30.md
+?? projects/kb-consultation-skills-impl/phase-1.0-impl/resume-note-2026-04-30-codex.md
+?? projects/llm-optimization-roadmap/phase-1.3-semi-automated-lifecycle/
+?? projects/wiki-scripts-taxonomy-impl/phase-1.0-impl/concept-migration-map.md
+?? projects/wiki-scripts-taxonomy-impl/phase-1.0-impl/connection-migration-map.md
+?? projects/wiki-scripts-taxonomy-impl/phase-1.0-impl/disambiguation-heuristics.md
+?? projects/wiki-scripts-taxonomy-impl/phase-1.0-impl/readout.md
+?? projects/wiki-scripts-taxonomy-impl/phase-1.0-impl/relation-edge-examples.md
+?? projects/wiki-scripts-taxonomy-impl/phase-1.0-impl/resume-note-2026-04-29.md
+?? projects/wiki-scripts-taxonomy-impl/phase-1.0-impl/spec.md
+?? projects/wiki-scripts-taxonomy-impl/phase-1.0-impl/working-CLAUDE.md
+?? projects/wiki-scripts-taxonomy-impl/state.md
+?? working/tmp/
+warning: unable to access 'C:\Users\lukem/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\lukem/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\lukem/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\lukem/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\lukem/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\lukem/.config/git/ignore': Permission denied
+warning: could not open directory '.infra/skills-framework/scripts/.pytest_cache/': Permission denied
+warning: could not open directory '.infra/wiki/.pytest_cache/': Permission denied
+warning: could not open directory '.infra/wiki/tests-tmp/pytest/cache-consult/': Permission denied
+warning: could not open directory '.infra/wiki/tests-tmp/pytest/cache-consult-claude-findings/': Permission denied
+warning: could not open directory '.infra/wiki/tests-tmp/pytest/cache-consult-fixes/': Permission denied
+warning: could not open directory '.infra/wiki/tests-tmp/pytest/cache-consult-query/': Permission denied
+warning: could not open directory '.infra/wiki/tests-tmp/pytest/cache-consult2/': Permission denied
+warning: could not open directory '.infra/wiki/tests-tmp/pytest/cache-consult3/': Permission denied
+warning: could not open directory '.infra/wiki/tests-tmp/pytest/cache-consult4/': Permission denied
+warning: could not open directory '.infra/wiki/tests-tmp/pytest/cache-consult5/': Permission denied
+warning: could not open directory '.infra/wiki/tests-tmp/pytest/pytest-cache-files-0_dmhbf2/': Permission denied
+warning: could not open directory '.infra/wiki/tests-tmp/pytest/pytest-cache-files-5ngpgqvb/': Permission denied
+warning: could not open directory '.infra/wiki/tests-tmp/pytest/pytest-cache-files-aubpjaik/': Permission denied
+warning: could not open directory '.infra/wiki/tests-tmp/pytest/pytest-cache-files-ec9l7xq6/': Permission denied
+warning: could not open directory '.infra/wiki/tests-tmp/pytest/pytest-cache-files-r60e637k/': Permission denied
+warning: could not open directory '.infra/wiki/tests-tmp/pytest/pytest-cache-files-z1t5rp96/': Permission denied
+warning: could not open directory '.infra/wiki/working/tmp/pytest-build-review/cache/': Permission denied
+warning: could not open directory '.infra/wiki/working/tmp/pytest-build-review2/cache/': Permission denied
+warning: could not open directory '.infra/wiki/working/tmp/pytest-build-review3/cache/': Permission denied
+warning: could not open directory '.infra/wiki/working/tmp/pytest-kb-consult-commit/cache/': Permission denied
+warning: could not open directory '.infra/wiki/working/tmp/pytest-kb-consult-commit/pytest-cache-files-p3b0dn8_/': Permission denied
+warning: could not open directory '.infra/wiki/working/tmp/pytest-kb-consult-commit/pytest-cache-files-_xepn6g1/': Permission denied
+warning: could not open directory '.infra/wiki/working/tmp/pytest-kb-consult-run/pytest-cache-files-8kq69hre/': Permission denied
+warning: could not open directory '.infra/wiki/working/tmp/pytest-kb-consult-run/pytest-cache-files-qkhyegkj/': Permission denied
+warning: could not open directory '.infra/wiki/working/tmp/pytest-kb-consult-run2/cache/': Permission denied
+warning: could not open directory '.infra/wiki/working/tmp/pytest-kb-consult-run3/cache/': Permission denied
+warning: could not open directory '.infra/wiki/working/tmp/pytest-kb-consult-run4/cache/': Permission denied
+warning: could not open directory '.infra/wiki/working/tmp/pytest-kb-consult-run5/cache/': Permission denied
+warning: could not open directory '.infra/wiki/working/tmp/pytest-kb-consult-run6/cache/': Permission denied
+warning: could not open directory '.pytest_cache/': Permission denied
+warning: could not open directory 'projects/archive/ai-training-framework/my-project/.pytest_cache/': No such file or directory
+warning: could not open directory 'projects/STS2_Modding/.codex-tmp/pytest-of-lukem/': Permission denied
+warning: could not open directory 'projects/STS2_Modding/.tmp-pytest/pytest-of-lukem/': Permission denied
+warning: could not open directory 'projects/STS2_Modding/pytest-cache-files-5_yn2p74/': Permission denied
+warning: could not open directory 'projects/STS2_Modding/pytest-cache-files-je1est8j/': Permission denied
+warning: could not open directory 'templates/post-project-readout/.pytest_cache/': Permission denied
+warning: could not open directory 'tests-tmp/pytest/consult/': Permission denied
+warning: could not open directory 'tests-tmp/pytest/consult-claude-findings/': Permission denied
+warning: could not open directory 'tests-tmp/pytest/consult-fixes/': Permission denied
+warning: could not open directory 'tests-tmp/pytest/consult-query/': Permission denied
+warning: could not open directory 'tests-tmp/pytest/consult2/': Permission denied
+warning: could not open directory 'tests-tmp/pytest/consult3/': Permission denied
+warning: could not open directory 'tests-tmp/pytest/consult4/': Permission denied
+warning: could not open directory 'tests-tmp/pytest/consult5/': Permission denied
+
+diff --git a/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md b/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+index 55ef6caa4411cdf3708ffef5eb9a55ada6f66ffa..a036e76dfe3e100be9fad94af290a7806ea5579e
+--- a/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
++++ b/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+@@ -3007,3 +3007,34 @@
+ This is close to build-ready, but the current version would let execution skip workspace-required commit hygiene and reach the end of build without the documented state/readout/closeout-review transition machinery. Amend those plan-level process gaps and tighten the strict-coverage stderr assertion, then the design-to-build gate should be straightforward to clear on delta review.
+ 
+ decision=block,
++
++# 2026-04-30 — Codex Review [standard] [delta] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
++
++**Subject components:** `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md` only (delta scope: amendments from `57552ad` to `4fb6fcf`).
++
++**Content-class clearance:** `internal`.
++
++**Auxiliary checklist:** none.
++
++**Pass:** 2 (delta).
++
++**Pass-1 reference:** `# 2026-04-30 — Codex Review [standard] [full] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework`; verdict `block`.
++
++**Decision:** pass.
++
++**Closure summary table:**
++
++| Finding | Status | Evidence (file:line) |
++|---|---|---|
++| M1 | CLOSED | The new `Commit Preflight Protocol` exists and declares every "Commit" step requires it as implicit Step 0 (`plan.md:85-98`). The six-step protocol covers full `git status`, row-by-row staged review, unrelated staged-content unstaging, explicit-path staging, `git status --short` confirmation, and commit (`plan.md:87-94`). It also names the `BUNDLE_OK=1` carve-out and correct scope groups, `project:hr-capabilities-skills-framework` plus `projects-root` (`plan.md:96`; `.githooks/pre-commit:36-44`), and includes the HALT-on-failure clause (`plan.md:98`). |
++| M2 | CLOSED | Task 1 adds the `build-scaffolded` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:330-343`). Task 15 adds the `build-smoke-passing` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:2688-2699`). Task 17 authors `readout.md` from the template and fills Mappings produced, Coverage report, Colleague Review, Modularity hooks, and Open items; it names `readout.md` as the closeout-gate subject under `build-closeout-standard` (`plan.md:2872-2882`) and commits readout/state/index with justified `BUNDLE_OK=1` (`plan.md:2896-2905`). Task 18 dispatches closeout review with exact rubric file `docs/rubrics/build-closeout-standard.md`, acknowledges Standard-tier closeout dual review, uses stdin dispatch, includes a findings loop, commits the review record as single-scope HR, and then performs the `build -> closeout` lifecycle transition with state/index and `BUNDLE_OK=1` (`plan.md:2909-2958`; `docs/rubrics/build-closeout-standard.md:1-4`; `docs/rubrics/review-protocol.md:164-168`; `docs/project-lifecycle.md:22-48`, `docs/project-lifecycle.md:81-89`). |
++| M3 | CLOSED | Task 8 now requires `import sys` for `sys.stderr` (`plan.md:1638`), sends the strict-coverage failure to stderr with uncovered activity IDs included in the same message (`plan.md:1640-1657`), updates `test_strict_coverage_exits_1_on_uncovered_activity` to accept `capsys` and assert both `STRICT-COVERAGE: FAIL` and `7.1.1.1` in `captured.err` (`plan.md:1586-1595`), and adds the advisory-only negative stderr assertion (`plan.md:1598-1605`). |
++| m1 | CLOSED | No new executable placeholder tokens were introduced in the amendment command blocks. The remaining angle-bracket markers in the amended sections are operator-fill text such as `<sha>` in state-update prose (`plan.md:333`, `plan.md:2691`) or the pre-existing non-executable placeholders already classified as acceptable in pass 1 (`plan.md:2997-2999`). |
++
++**Findings (if block):** none.
++
++**Strengths (if any):** The amendment is tightly targeted to the pass-1 findings and keeps the reusable commit hygiene rule centralized instead of duplicating it across every task.
++
++**Overall assessment:** Pass-1 M1, M2, and M3 are closed with direct plan amendments and cross-checkable supporting references. I found no new delta-scope defects or executable-placeholder regressions, so the design-to-build gate can advance.
++
++decision=pass,
+
+codex
+Appended the pass-2 delta review to [plan.md](C:/Users/lukem/Desktop/claude-workspace/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md:3011).
+
+Decision: `pass`
+
+Closure result:
+- M1: CLOSED
+- M2: CLOSED
+- M3: CLOSED
+- m1: CLOSED
+- Sentinel added: `decision=pass,`
+
+I also checked `git status`; the workspace has many pre-existing unrelated changes. I left them alone.
+diff --git a/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md b/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+index 55ef6caa4411cdf3708ffef5eb9a55ada6f66ffa..a036e76dfe3e100be9fad94af290a7806ea5579e
+--- a/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
++++ b/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md
+@@ -3007,3 +3007,34 @@
+ This is close to build-ready, but the current version would let execution skip workspace-required commit hygiene and reach the end of build without the documented state/readout/closeout-review transition machinery. Amend those plan-level process gaps and tighten the strict-coverage stderr assertion, then the design-to-build gate should be straightforward to clear on delta review.
+ 
+ decision=block,
++
++# 2026-04-30 — Codex Review [standard] [delta] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework
++
++**Subject components:** `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md` only (delta scope: amendments from `57552ad` to `4fb6fcf`).
++
++**Content-class clearance:** `internal`.
++
++**Auxiliary checklist:** none.
++
++**Pass:** 2 (delta).
++
++**Pass-1 reference:** `# 2026-04-30 — Codex Review [standard] [full] [rubric: build-plan-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md]: hr-capabilities-skills-framework`; verdict `block`.
++
++**Decision:** pass.
++
++**Closure summary table:**
++
++| Finding | Status | Evidence (file:line) |
++|---|---|---|
++| M1 | CLOSED | The new `Commit Preflight Protocol` exists and declares every "Commit" step requires it as implicit Step 0 (`plan.md:85-98`). The six-step protocol covers full `git status`, row-by-row staged review, unrelated staged-content unstaging, explicit-path staging, `git status --short` confirmation, and commit (`plan.md:87-94`). It also names the `BUNDLE_OK=1` carve-out and correct scope groups, `project:hr-capabilities-skills-framework` plus `projects-root` (`plan.md:96`; `.githooks/pre-commit:36-44`), and includes the HALT-on-failure clause (`plan.md:98`). |
++| M2 | CLOSED | Task 1 adds the `build-scaffolded` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:330-343`). Task 15 adds the `build-smoke-passing` state/index milestone with justified `BUNDLE_OK=1` commit (`plan.md:2688-2699`). Task 17 authors `readout.md` from the template and fills Mappings produced, Coverage report, Colleague Review, Modularity hooks, and Open items; it names `readout.md` as the closeout-gate subject under `build-closeout-standard` (`plan.md:2872-2882`) and commits readout/state/index with justified `BUNDLE_OK=1` (`plan.md:2896-2905`). Task 18 dispatches closeout review with exact rubric file `docs/rubrics/build-closeout-standard.md`, acknowledges Standard-tier closeout dual review, uses stdin dispatch, includes a findings loop, commits the review record as single-scope HR, and then performs the `build -> closeout` lifecycle transition with state/index and `BUNDLE_OK=1` (`plan.md:2909-2958`; `docs/rubrics/build-closeout-standard.md:1-4`; `docs/rubrics/review-protocol.md:164-168`; `docs/project-lifecycle.md:22-48`, `docs/project-lifecycle.md:81-89`). |
++| M3 | CLOSED | Task 8 now requires `import sys` for `sys.stderr` (`plan.md:1638`), sends the strict-coverage failure to stderr with uncovered activity IDs included in the same message (`plan.md:1640-1657`), updates `test_strict_coverage_exits_1_on_uncovered_activity` to accept `capsys` and assert both `STRICT-COVERAGE: FAIL` and `7.1.1.1` in `captured.err` (`plan.md:1586-1595`), and adds the advisory-only negative stderr assertion (`plan.md:1598-1605`). |
++| m1 | CLOSED | No new executable placeholder tokens were introduced in the amendment command blocks. The remaining angle-bracket markers in the amended sections are operator-fill text such as `<sha>` in state-update prose (`plan.md:333`, `plan.md:2691`) or the pre-existing non-executable placeholders already classified as acceptable in pass 1 (`plan.md:2997-2999`). |
++
++**Findings (if block):** none.
++
++**Strengths (if any):** The amendment is tightly targeted to the pass-1 findings and keeps the reusable commit hygiene rule centralized instead of duplicating it across every task.
++
++**Overall assessment:** Pass-1 M1, M2, and M3 are closed with direct plan amendments and cross-checkable supporting references. I found no new delta-scope defects or executable-placeholder regressions, so the design-to-build gate can advance.
++
++decision=pass,
+
+2026-05-01T00:56:21.088737Z ERROR codex_core::session: failed to record rollout items: thread 019de108-44f8-7e02-b5c5-d1454dee59b0 not found
+tokens used
+44,110
+Appended the pass-2 delta review to [plan.md](C:/Users/lukem/Desktop/claude-workspace/projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md:3011).
+
+Decision: `pass`
+
+Closure result:
+- M1: CLOSED
+- M2: CLOSED
+- M3: CLOSED
+- m1: CLOSED
+- Sentinel added: `decision=pass,`
+
+I also checked `git status`; the workspace has many pre-existing unrelated changes. I left them alone.
