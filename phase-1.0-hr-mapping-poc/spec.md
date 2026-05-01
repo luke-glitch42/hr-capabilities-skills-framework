@@ -10,7 +10,7 @@
 
 ## 1. Purpose
 
-Produce a complete, reviewer-validated mapping of all 98 APQC Process Classification Framework (PCF) Level-4 activities under the "Develop and Manage Human Capital" tab to relevant Lightcast HR skills. The mapping is captured in a diff-able schema with a documented rubric and exported as an .xlsx for non-technical colleague review. The pipeline is modular: adding a second function (finance, IT, etc.) in a future phase requires only new input CSVs plus a function-spec entry — no architectural changes.
+Produce a complete, reviewer-validated mapping of all 98 APQC Process Classification Framework (PCF) Level-4 activities under the "Develop and Manage Human Capital" tab to relevant Lightcast HR skills. The mapping is captured in a diff-able schema with a documented rubric and exported as an .xlsx for non-technical colleague review. The pipeline is HR-first with **documented extension seams**: adding a second function (finance, IT, etc.) in a future phase requires new input CSVs, a `functions.yaml` entry, and any per-function script work explicitly enumerated in §8 — no architectural changes to the core schemas, rubric model, or pipeline shape, but per-function code edits at named seams are expected for source-schema variations.
 
 This is the proof-of-concept phase for a multi-function capabilities & skills framework that will eventually back client-facing organizational and operating-model design services with AI-optimization analysis.
 
@@ -127,7 +127,7 @@ re-export, re-review, until stable
 ### 5.1 `lightcast_hr_skills.csv` (~284 rows; write-once)
 | column | type | notes |
 |--------|------|-------|
-| `skill_id` | string | Stable identifier — see §10 open item: choose between Lightcast internal ID or hash-of-name |
+| `skill_id` | string | Stable identifier. Strategy: `lc_<lightcast_internal_id>` when the source workbook has a non-empty unique internal ID column; otherwise `lc_<sha256_12(normalized_skill_name + "\|" + category)>` where `normalized_skill_name = lower(trim(collapse_whitespace(skill_name)))` and `sha256_12` = first 12 hex chars of SHA-256. Build enforces uniqueness across all rows; collision = ingest failure. MUST NOT contain `__` (reserved for `mapping_id` separator). |
 | `skill_name` | string | From Lightcast column C |
 | `category` | string | "Human Resources" (filter value) |
 | `subcategory` | string | If present in source |
@@ -147,7 +147,7 @@ re-export, re-review, until stable
 ### 5.3 `mapping_hr.csv` (THE deliverable; grows during build)
 | column | type | notes |
 |--------|------|-------|
-| `mapping_id` | string | Deterministic: `<activity_id>__<skill_id>` (enables idempotent proposal) |
+| `mapping_id` | string | Deterministic: `<activity_id>__<skill_id>` (enables idempotent proposal). Both `activity_id` and `skill_id` MUST NOT contain `__`; ingest enforces this. |
 | `activity_id` | string | FK to `apqc_hcm_activities.csv` |
 | `skill_id` | string | FK to `lightcast_hr_skills.csv` |
 | `relevance` | enum | `High` \| `Med` \| `Low` |
@@ -175,7 +175,7 @@ functions:
     rubric_path: data/rubric.md   # optional override hook for future functions
 ```
 
-Adding `finance:` later = config change + new input .xlsx files. No script changes.
+Adding `finance:` later = config entry + new input .xlsx files + per-function script edits at named seams (per §8 extension-seam contract).
 
 ---
 
@@ -225,12 +225,14 @@ Adding `finance:` later = config change + new input .xlsx files. No script chang
 
 | Hook | Phase 1.0 state | Phase 2.0+ activation |
 |------|-----------------|------------------------|
-| `functions.yaml` registry | Built, only `hr:` populated | Add `finance:`, `it:`, etc. — no code change |
+| `functions.yaml` registry | Built, only `hr:` populated | Add `finance:`, `it:`, etc. — config-driven for declared seams (filters, paths, rubric override); per-function script edits expected for source-schema variations |
 | Function-aware scripts (`--function` arg) | Implemented; defaults to `hr` for ergonomics | New functions just pass `--function finance` |
 | Per-function rubric override (`rubric_path` in functions.yaml) | Stub field present in YAML; unused | Populate when finance/IT need different dimensions |
 | Cross-function SQLite partition (`function` column in mapping table) | Schema reserved; single-function in 1.0 | Joins enabled when ≥2 functions live |
 
 Phase 1.0 must NOT add finance-specific logic, additional rubric dimensions, or any colleague-facing tooling beyond the .xlsx export. These are out-of-scope per §2.
+
+**Extension-seam contract (1.0).** A new function gets first-class config support for: filter declaration (Lightcast category column/value, APQC tab/level), output CSV paths (`mapping_csv`), and rubric override (`rubric_path`). Source-schema variations — different source-column names, multi-sheet workbooks, alternative ID strategies, function-specific filter shapes — require per-function script edits at **named seams** in `ingest_xlsx.py` (one filter+column-mapping function per declared `function`) and `propose_mappings.py` (rubric-prompt assembly). The 1.0 promise is "documented extension seams + minimal per-function code", **not** "config-only extension". The seams are tested by `test_functions_yaml_load`; the per-function-code expectation is documented in README.
 
 ---
 
@@ -257,12 +259,11 @@ Integration test for live LLM call in `propose_mappings.py` deferred to plan-pha
 
 These are flagged for resolution during build phase; none are blocking for spec approval.
 
-1. **Skill ID stability (medium risk).** Lightcast may not have a stable `skill_id` column across export versions. Build-phase decision: use Lightcast's internal ID column if present and stable, else hash `skill_name` (lowercased, whitespace-normalized). Resolved during ingest implementation after inspecting the actual .xlsx.
-2. **APQC activity ID format.** APQC uses dotted hierarchical IDs (e.g., `7.1.1.1`). Spec preserves these as-is; build must verify Excel doesn't auto-convert to floats.
-3. **Proposal model choice.** Which LLM does `propose_mappings.py` call? Default suggestion: same model as the operating session (currently Claude Opus 4.7). CLI flag `--model` for override.
-4. **Excel lockfile collision.** Source .xlsx open in Excel will fail ingest. `ingest_xlsx.py` must surface a clear, actionable error.
-5. **Cost cap on proposal pass.** 98 activities × candidate-skill scoring at ~Opus rates could be material. Default `--batch 10` lets user sample quality before committing to full run; build should also surface estimated cost upfront.
-6. **Source-of-truth divergence with original APQC xlsx.** The user has already added a "LightCast skill(s)" column to the source xlsx (per INSTRUCTION). Phase 1.0 ignores any pre-populated values in that column (treats source xlsx as unmodified inputs). If the user has already populated it with judgment data they want preserved, that's a pre-build seeding step — flag for confirmation before ingest.
+1. **APQC activity ID format.** APQC uses dotted hierarchical IDs (e.g., `7.1.1.1`). Spec preserves these as-is; build must verify Excel doesn't auto-convert to floats.
+2. **Proposal model choice.** Which LLM does `propose_mappings.py` call? Default suggestion: same model as the operating session (currently Claude Opus 4.7). CLI flag `--model` for override.
+3. **Excel lockfile collision.** Source .xlsx open in Excel will fail ingest. `ingest_xlsx.py` must surface a clear, actionable error.
+4. **Cost cap on proposal pass.** 98 activities × candidate-skill scoring at ~Opus rates could be material. Default `--batch 10` lets user sample quality before committing to full run; build should also surface estimated cost upfront.
+5. **Source-of-truth divergence with original APQC xlsx.** The user has already added a "LightCast skill(s)" column to the source xlsx (per INSTRUCTION). Phase 1.0 ignores any pre-populated values in that column (treats source xlsx as unmodified inputs). If the user has already populated it with judgment data they want preserved, that's a pre-build seeding step — flag for confirmation before ingest.
 
 ---
 
@@ -276,7 +277,7 @@ Phase 1.0 is complete when ALL of the following hold:
 4. `validate.py --function hr` exits 0; coverage report attached to readout.
 5. `outputs/apqc_hr_with_mappings.xlsx` generated, contains all three tabs (HCM Activities, Rubric, Audit), reviewed with colleague at least once, feedback incorporated.
 6. All tests in `tests/` pass.
-7. `functions.yaml` registry exists with `hr:` entry; cited in README as the extension point for future functions.
+7. `functions.yaml` registry exists with `hr:` entry; README documents the extension-seam contract per §8 (config-driven seams vs. per-function script edits expected for source-schema variations).
 8. README documents how to obtain source .xlsx, run the pipeline, and add a new function.
 9. Phase readout (`phase-1.0-hr-mapping-poc/readout.md`) summarizes: mappings produced (counts by status × centrality), unresolved gaps, rubric tweaks observed, modularity hook validation status.
 10. Standard-tier reviews complete: spec dual-reviewed (this gate), build standard-reviewed, closeout dual-reviewed.
