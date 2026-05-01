@@ -1,0 +1,12 @@
+functions:
+  hr:
+    display_name: "Human Resources"
+    lightcast_filter:
+      column: categoryName
+      value: "Human Resources"
+    apqc_filter:
+      tab: "7.0"
+      level_column: C
+      level_value: 4
+    mapping_csv: data/mapping_hr.csv
+    rubric_path: data/rubric.md
