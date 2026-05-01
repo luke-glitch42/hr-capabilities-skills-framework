@@ -7,7 +7,7 @@
 
 ## Last updated
 
-2026-04-30 — Claude Code (Phase 1.0 Standard-tier `design → build` gate CLEARED at build-plan pass-2 PASS at `b2c3df7`; sub-state `plan-approved-pending-build`; ready for build execution next session)
+2026-05-01 — Claude Code (Phase 1.0 build started; scaffolding committed at 2473815)
 
 ## Working file
 
@@ -15,7 +15,7 @@
 
 ## Active task
 
-**Build execution.** Pre-build gates all clear. Next session: pick execution mode (subagent-driven via `superpowers:subagent-driven-development` OR inline via `superpowers:executing-plans`) and execute Task 1 (project scaffolding) onward.
+Phase 1.0 build in progress; sub-state `build-scaffolded`; next: Task 2 (common utilities)
 
 ## What was done this session (post-context-clear)
 
