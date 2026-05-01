@@ -296,4 +296,4 @@ Phase 1.0 is complete when ALL of the following hold:
 
 ---
 
-*Spec drafted by Claude Code, 2026-04-30. Awaiting user review, then Codex adversarial review per Standard tier dual-spec-gate. Both must clear before invoking `superpowers:writing-plans` for implementation plan authoring.*
+*Spec drafted by Claude Code, 2026-04-30. User-approved 2026-04-30. Codex adversarial review pass 1 (BLOCK B2 M5 m2) at `daea687`; B1 + B2 amendments adopted at `d6a14e0`; Codex pass-2 delta review (PASS B0/M0/m0) at `daea687`. Standard-tier dual-spec-gate CLEARED. Pass-1 MAJORs (M1-M5) and MINORs (m1, m2) deferred to plan-phase per pass-1-author intent — durable in `intake-prompt.md` REVIEW HISTORY blocks. Ready for `superpowers:writing-plans`.*
