@@ -424,3 +424,82 @@ These are flagged for the spec or build but don't need to be resolved now:
 
 
 
+## REVIEW HISTORY — Codex spec adversarial 2026-04-30 pass 1
+
+# Codex spec adversarial review — hr-capabilities-skills-framework Phase 1.0
+**Date:** 2026-04-30
+**Pass:** 1
+**Verdict:** BLOCK
+**Counts:** B2 M5 m2
+
+## BLOCKERs
+B1: Stable ID strategy is deferred even though mapping identity and idempotency depend on it.
+- Where: spec.md §5.1 lines 127-130, §5.3 lines 147-150, §10 lines 256-260
+- Why blocking: `mapping_id` is the primary idempotency key, but `skill_id` is explicitly unresolved until build. If the build later chooses a different ID source or a hash fallback, every proposed/reviewed mapping key changes and previously rejected/accepted rows may no longer be recognized. That is a contract hole in the core data model, not an implementation detail.
+- Suggested fix: Decide the canonical skill identifier in the spec before planning. For example: `skill_id = Lightcast internal ID when present; otherwise lc_<sha256(normalized skill_name + category)>`, with normalization rules and a validation test that fails on duplicate generated IDs.
+
+B2: The future-function modularity promise is not supported by the declared function registry.
+- Where: spec.md §1 lines 11-15, §5.4 lines 162-178, §8 lines 224-233, §11 lines 279-280
+- Why blocking: The spec repeatedly promises that adding finance/IT later is a config-only change with no script/design changes, but `functions.yaml` only records filter values, `mapping_csv`, and `rubric_path`. It does not declare source workbook paths, source sheet/table identifiers, output skill/activity CSV paths, skill-name/id columns, activity-name/id columns, or per-function schema variations. A future function would almost certainly require hard-coded script knowledge or naming conventions not stated in the spec.
+- Suggested fix: Either weaken the 1.0 contract to "scripts are HR-first with documented extension seams" or expand `functions.yaml` into the actual metadata needed by generic scripts: source files, source sheets, source columns, output CSV paths, ID strategy, mapping CSV path, and rubric path. Acceptance criteria should then test only the claim the spec can support.
+
+## MAJORs
+M1: Coverage is advisory even though the phase claims a complete mapping.
+- Where: spec.md §6.4 lines 199-201, §11 lines 271-277
+- Why significant: Phase completion can pass with activities that have no accepted mapping because zero-accepted activities are only "auto-flagged" and `validate.py --function hr` is still expected to exit 0. That undercuts the purpose statement: a complete, reviewer-validated mapping of all 98 activities.
+- Suggested fix: Make validation fail when an activity has zero `Accepted` mappings unless it has an explicit reviewed exception status/reason. If true zero-skill activities are allowed, add an exception field or separate coverage waiver artifact.
+
+M2: Agent proposals can omit rationale, making the human review loop under-evidenced.
+- Where: spec.md §2 lines 21-27, §5.3 lines 153-157, §11 lines 273-276
+- Why significant: The LLM proposal pass is supposed to generate rubric scores and rationale, but the schema makes rationale optional for `Proposed`. That allows the most review-critical state to lack the evidence a human needs to accept/reject efficiently. It also shifts hidden work into manual review.
+- Suggested fix: Require non-empty rationale for all agent-generated `Proposed`, `Accepted`, `Rejected`, and `NeedsReview` rows. If manual seed rows need a temporary blank state, use a separate `Draft` status or a plan-only migration step.
+
+M3: Live LLM behavior is deferred too far for a phase whose core deliverable depends on proposals.
+- Where: spec.md §2 lines 21-24, §4.2 lines 99-120, §9 lines 241-252, §10 lines 262-264
+- Why significant: `propose_mappings.py` is central to the phase, but the spec leaves mock-vs-real testing and provider/model behavior to plan phase. Without a spec-level boundary, the build plan can accidentally expand into provider integration, prompt experimentation, cost estimation, and retry/error semantics all at once.
+- Suggested fix: State the design boundary now: e.g., CI uses a deterministic fixture/mock; an optional live smoke run is manual, batch-limited, cost-estimated, and gated behind an explicit env var. Define the proposal output contract independent of provider choice.
+
+M4: Acceptance criterion #5 is not objectively verifiable.
+- Where: spec.md §7 lines 205-220, §11 lines 271-282
+- Why significant: "reviewed with colleague at least once, feedback incorporated" is a soft process claim. It does not define what counts as feedback, what "incorporated" means, or what evidence closeout reviewers should inspect.
+- Suggested fix: Require a dated colleague-review note in the readout or working file with feedback items and dispositions (`accepted`, `rejected`, `deferred`, `no action`). Criterion #5 should pass when every item has a disposition and any adopted changes are reflected in `mapping_hr.csv` or documented as rubric/readout updates.
+
+M5: Export round-trip testing is underspecified and may imply reconstructing data not present in the workbook view.
+- Where: spec.md §7 lines 209-220, §9 lines 241-247
+- Why significant: The export workbook's first tab contains accepted skill names, mapping count, and core skill names; the Audit tab contains only Accepted and Rejected mappings. Proposed and NeedsReview rows are not exported, and Tab 1 uses names rather than IDs. A test that re-reads the workbook into an unchanged `mapping_hr.csv` view is therefore ambiguous and could either lose rows or require hidden metadata.
+- Suggested fix: Clarify the round-trip scope. If the workbook is read-only output, test deterministic export content instead of reconstructing `mapping_hr.csv`. If re-import is intended, include stable IDs and all statuses in the Audit tab or define a separate importable review workbook schema.
+
+## MINORs
+m1: Exact row-count acceptance criteria are brittle without a source-version pin.
+- Where: spec.md §9 lines 241-245, §11 lines 273-274
+- Why minor: Exact `284` and `98` counts are good smoke tests for the current input files, but they become false failures if Lightcast/APQC ship a minor update or the user refreshes the source workbook.
+- Suggested fix: Add a source manifest with workbook filename/version/date/hash and say exact counts apply to that pinned source version. Future source refreshes should update the manifest and expected counts deliberately.
+
+m2: Relevance and centrality need more tie-breaker guidance for consistent review.
+- Where: spec.md §6.1 lines 184-187, §6.2 lines 189-191
+- Why minor: The rubric examples are directionally useful, but 98 activities times hundreds of skills will produce many borderline High/Med and Core/Supporting calls. Without tie-breakers, accepted mappings may reflect reviewer style more than a shared standard.
+- Suggested fix: Add 3-5 negative and borderline examples, plus tie-breakers such as "High requires activity-level necessity, not just HR-domain association" and "Core should be limited to skills without which the named activity fails."
+
+## NITs (optional, ungated)
+n1: `NeedsReview` is described as colleague input or further investigation, but the colleague only sees static exports and is non-technical. Consider naming the responsible reviewer path explicitly in §6.3 or §7.
+
+## Notes
+The overall phase shape is sound: CSV canonical plus derived SQLite is a good fit for diffability and agent query efficiency, and the non-goals keep AI-augmentability and client deliverables out of the POC. The fixes above should tighten the spec enough that a build plan can be concrete without inventing core contracts during implementation.
+
+## REVIEW HISTORY — Codex spec adversarial delta 2026-05-01 pass 2
+
+# Codex spec adversarial delta review — hr-capabilities-skills-framework Phase 1.0
+**Date:** 2026-05-01
+**Pass:** 2 (delta)
+**Verdict:** PASS
+**Counts:** B0 M0 m0
+
+## Pass-1 BLOCKER closure status
+- B1: CLOSED — §5.1 lines 127-130 now declares deterministic `skill_id` generation, including normalization, hash length, uniqueness failure, and reserved `__`; §5.3 lines 147-150 defines deterministic `mapping_id` and separator enforcement; §10 lines 258-267 no longer defers the ID strategy.
+- B2: CLOSED — §1 lines 11-15 and §5.4 lines 162-178 now describe future functions as requiring config plus named per-function script edits; §8 lines 224-235 names the supported config seams and script edit seams; §11 line 280 limits acceptance to README documentation of that contract.
+
+## NEW findings (if any)
+None.
+
+## Notes
+The amended sections are internally consistent across §1, §2, §5, §8, §10, and §11 for the scoped pass-2 questions. §8 line 229 still says new functions "just pass `--function finance`" in the function-aware script row, but the adjacent registry row, §5.4 note, extension-seam contract, and acceptance criterion all make clear that this is a runtime invocation hook after config and named script edits, not a config-only extension promise.
