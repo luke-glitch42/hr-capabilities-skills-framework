@@ -44,20 +44,39 @@ def _build_hcm_tab(wb: Workbook, activities: list[dict], skills_by_id: dict, acc
         ])
 
 
-def export(data_dir: Path, output_path: Path) -> None:
+def _build_rubric_tab(wb: Workbook, rubric_path: Path) -> None:
+    ws = wb.create_sheet("Rubric")
+    if not rubric_path.exists():
+        ws.append(["(rubric.md not found)"])
+        return
+    for line in rubric_path.read_text(encoding="utf-8").splitlines():
+        ws.append([line])
+
+
+def _build_audit_tab(wb: Workbook, rows: list[dict]) -> None:
+    ws = wb.create_sheet("Audit")
+    ws.append(common.MAPPING_COLUMNS)
+    rows_sorted = sorted(rows, key=lambda r: r["mapping_id"])
+    for r in rows_sorted:
+        ws.append([r.get(c, "") for c in common.MAPPING_COLUMNS])
+
+
+def export(data_dir: Path, output_path: Path, *, rubric_path: Path | None = None) -> None:
     skills = common.read_csv(data_dir / "lightcast_hr_skills.csv")
     activities = common.read_csv(data_dir / "apqc_hcm_activities.csv")
     mapping = common.read_csv(data_dir / "mapping_hr.csv")
+    rubric_path = rubric_path or (data_dir / "rubric.md")
 
     skills_by_id = {s["skill_id"]: s for s in skills}
     accepted = [r for r in mapping if r["status"] == "Accepted"]
-    # Determinism: sort activities by activity_id
+    audit_rows = [r for r in mapping if r["status"] in {"Accepted", "Rejected"}]
     activities_sorted = sorted(activities, key=lambda a: a["activity_id"])
 
     wb = Workbook()
-    wb.remove(wb.active)  # drop default sheet
+    wb.remove(wb.active)
     _build_hcm_tab(wb, activities_sorted, skills_by_id, accepted)
-    # Tab 2 + Tab 3 added in Task 11
+    _build_rubric_tab(wb, rubric_path)
+    _build_audit_tab(wb, audit_rows)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(output_path)
 
@@ -68,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--out", type=Path, default=Path("outputs/apqc_hr_with_mappings.xlsx"))
     args = parser.parse_args(argv)
-    export(args.data_dir, args.out)
+    export(args.data_dir, args.out, rubric_path=args.data_dir / "rubric.md")
     print(f"Wrote {args.out}")
     return 0
 
