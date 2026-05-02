@@ -7,56 +7,46 @@
 
 ## Last updated
 
-2026-05-02 — Claude Code (Phase 1.0 E2E smoke green at 2f6fb51)
+2026-05-02 — Claude Code (Phase 1.0 build-complete; readout authored; closeout review pending)
 
 ## Working file
 
-`projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md` — 18-task TDD plan against amended spec, with Commit Preflight Protocol + state milestones (Tasks 1, 15, 17) + Task 18 closeout review dispatch. Carries pass-1 (BLOCK) + pass-2 (PASS) build-plan review records under §3 headings (durable per workspace policy). Spec at `phase-1.0-hr-mapping-poc/spec.md` is APPROVED dependency, not active subject.
+`projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md` — 18-task TDD plan; Tasks 1-17 complete. Errata E1 at bottom. Spec at `phase-1.0-hr-mapping-poc/spec.md` APPROVED. Readout at `phase-1.0-hr-mapping-poc/readout.md`.
 
 ## Active task
 
-Phase 1.0 build in progress; sub-state `build-smoke-passing`; next: Task 16 (README finalize)
+Phase 1.0 build complete; sub-state `build-complete`; next: Task 18 closeout review dispatch (Codex `build-closeout-standard` pass-1)
 
-## What was done this session (post-context-clear)
+## T0 deliverable status
 
-- Cold-start read: AGENTS.md → INDEX.md → state.md (prior) → `git log --oneline -5` → `resume-note-2026-04-30-post-pass2.md` → spec.md (amended) → intake-prompt.md REVIEW HISTORY blocks
-- **Plan authored** via `superpowers:writing-plans` (17 tasks, ~2842 lines); deferred-finding dispositions: M1+M2+M3+M4+M5+m2 baked in, m1 deferred per resume-note table; committed as **`57552ad`** (single-scope HR)
-- **Codex `build-plan-standard` pass-1** dispatched via stdin pattern; verdict **BLOCK** with M1+M2+M3 (m1 non-blocking); review record appended to plan.md
-- **Pass-1 amendments adopted in-place:**
-  - **M1** (commit preflight) → added "Commit Preflight Protocol" section before Task 1 (line 85+); declared as implicit Step 0 for every Commit step in the plan; documents BUNDLE_OK=1 carve-out for state/index milestone commits
-  - **M2** (post-build transitions) → added Step 9 to Task 1 (state milestone `build-scaffolded`), Step 5 to Task 15 (`build-smoke-passing`), restructured Task 17 to actually author readout.md from template (Step 3) before state/index updates (Steps 4-6); added new Task 18 for Standard-tier closeout review dispatch via `build-closeout-standard` rubric, including pass-1 prompt authoring + stdin dispatch + amendment loop + lifecycle build → closeout transition
-  - **M3** (strict-coverage stderr) → Task 8 implementation now writes failure line to `sys.stderr` with uncovered activity IDs in the message; tests assert `capsys.err` contains both the failure marker and a named uncovered activity_id; advisory `--coverage` asserts negative-stderr (NO failure line)
-- Amendments + review prompt + stdout log committed as **`4fb6fcf`** (single-scope HR)
-- Pass-2 delta-review prompt drafted at `phase-1.0-hr-mapping-poc/codex-prompt-build-plan-pass2-2026-04-30.md`
-- **Codex pass-2 delta** dispatched; verdict **PASS** B0 M0 m0; M1+M2+M3+m1 all CLOSED; no new findings; sentinel `decision=pass,`
-- Pass-2 review record + pass-2 prompt + stdout log + footer-fix committed as **`b2c3df7`** (single-scope HR, hook satisfied)
-- This state.md rewritten; INDEX.md HR row updated next
-- **Tasks 7-15 complete**; E2E smoke green (61/61 passing at `2f6fb51`); sub-state advanced to `build-smoke-passing`
+T0: `outputs/apqc_hr_with_mappings.xlsx` — **IN PROGRESS**
+- Real data CSVs committed (284 skills, 98 activities) at `b175506`
+- mapping_hr.csv: headers-only; pending live-mode LLM propose run
+- Blocker: `ANTHROPIC_API_KEY` not in env; user must set it and run `HR_MAPPING_LLM_MODE=live python -m scripts.propose_mappings --function hr --data-dir projects/hr-capabilities-skills-framework/data --batch 10` then review mapping_hr.csv
+- Hard deadline: colleague meeting 2026-05-05
 
 ## Next 3 concrete actions
 
-1. User clears context (this session ends here) OR proceeds directly into build
-2. New session cold-start: AGENTS.md → INDEX.md → this state.md → `git log --oneline -5` → `phase-1.0-hr-mapping-poc/plan.md` (read header + plan-phase-inputs table + Commit Preflight Protocol section + Task 1 onward); REVIEW HISTORY blocks at bottom of plan.md are durable record, not active reading required
-3. Pick execution mode per `superpowers:writing-plans` Execution Handoff: **subagent-driven** (`superpowers:subagent-driven-development` — fresh subagent per task, two-stage review, fast iteration) OR **inline** (`superpowers:executing-plans` — batch with checkpoints). Then execute Task 1 (project scaffolding); state milestone commit at end of Task 1 transitions sub-state to `build-scaffolded`.
+1. **User runs T0 pipeline:** Set `ANTHROPIC_API_KEY`, run `HR_MAPPING_LLM_MODE=live python -m scripts.propose_mappings --function hr --data-dir projects/hr-capabilities-skills-framework/data --batch 10` (sample 10 first), review quality, then full run; edit mapping_hr.csv to promote Proposed→Accepted; run `validate --schema --rubric --strict-coverage`; run `export_xlsx` → xlsx
+2. **Task 18:** dispatch `build-closeout-standard` pass-1 via Codex stdin pattern; subject = `readout.md`
+3. **Colleague session (2026-05-05):** walk through xlsx; fill colleague-review template; re-export
 
 ## Blockers / risks
 
-- **Parallel-session staging contamination** still observed in workspace (many unrelated `M`/`??` rows in `git status`). Mitigation now codified at plan level via Commit Preflight Protocol (implicit Step 0 for every commit). Pre-commit hook (`.githooks/pre-commit`) is the safety net.
-- **Source .xlsx files gitignored + locked by Excel** (~$ lockfiles still present); user should close Excel before any task that ingests real data (Task 4 CLI run; Task 6 propose pipeline). Synthetic xlsx fixture tests in conftest.py do NOT require real files. Tracked in spec §10 open items.
-- **Live-LLM mode (Task 7)** requires `HR_MAPPING_LLM_MODE=live` + `ANTHROPIC_API_KEY` in env; CI default is fixture-mode (no env, no API call). Cost cap implicit in `--batch` parameter.
+- **T0 production blocked:** `ANTHROPIC_API_KEY` not in Claude Code env; user must run propose_mappings step manually or in a shell with API key set
+- **Colleague session deadline:** 2026-05-05; T0 xlsx must exist before then
+- **Parallel-session staging contamination:** mitigated by Commit Preflight Protocol + `.githooks/pre-commit`
 
 ## Last commit
 
-`b2c3df7` — review(hr-capabilities-skills-framework): Codex build-plan-standard pass-2 PASS
-- Added: codex-prompt-build-plan-pass2-2026-04-30.md, codex-build-plan-pass2-stdout-2026-04-30.log
-- Modified: plan.md (pass-2 review record appended; footer post-amendment sha filled in to `4fb6fcf`)
-- Single-scope (hr-capabilities-skills-framework); no bundle override needed
+`7d61230` — chore(hr-mapping): seed empty mapping_hr.csv (headers only; pending live-mode LLM run)
 
-Prior session-relevant commits:
-- `4fb6fcf` — review(hr-capabilities-skills-framework): adopt Codex build-plan pass-1 amendments (M1+M2+M3)
-- `57552ad` — docs(hr-capabilities-skills-framework): author phase-1.0 plan.md
+Prior relevant commits:
+- `b175506` — fix(hr-ingest): normalize real APQC column names; commit real-data CSVs (E1)
+- `77f7ed8` — docs(hr-mapping): finalize README — pipeline, LLM modes, extension-seam contract
+- `2f6fb51` — test(hr-mapping): Task 15 E2E pipeline smoke (build-smoke-passing)
 
 ## Role assignment
 
-- Lead: Claude Code (plan authoring + amendments + review orchestration)
-- Reviewer: Codex (pass-1 BLOCK + pass-2 PASS via `codex exec --full-auto -` stdin pattern)
+- Lead: Claude Code (plan authoring + build execution Tasks 1-17)
+- Reviewer: Codex (build-plan pass-1 BLOCK + pass-2 PASS; closeout review pending Task 18)

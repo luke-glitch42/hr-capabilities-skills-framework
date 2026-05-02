@@ -1,0 +1,96 @@
+# Phase 1.0 Readout — HR Capabilities & Skills Framework POC
+
+> **Filled at closeout.** Acceptance criterion §11.9 (spec) requires this readout summarize the items below.
+
+## Mappings produced
+
+| Status        | Total | of which Core | of which Supporting |
+|---------------|-------|---------------|---------------------|
+| Accepted      | 0     | 0             | 0                   |
+| Rejected      | 0     | 0             | 0                   |
+| Proposed      | 0     | 0             | 0                   |
+| NeedsReview   | 0     | 0             | 0                   |
+
+**Note — Real LLM propose pass pending:** `mapping_hr.csv` is headers-only; no LLM run has been executed. `ANTHROPIC_API_KEY` must be set in env, then run:
+
+```
+HR_MAPPING_LLM_MODE=live python -m scripts.propose_mappings --function hr --data-dir data --batch 10
+```
+
+(Run with `--batch 10` first to sample quality; then full run without `--batch`.)
+
+After run, human review is required: open `data/mapping_hr.csv`, promote Proposed rows to Accepted or Rejected, fill `rationale`, `reviewed_by`, and `review_date` columns. Then re-run `validate --schema --rubric --strict-coverage` and `export_xlsx` to produce `outputs/apqc_hr_with_mappings.xlsx`.
+
+## Coverage report
+
+Output of `python -m scripts.validate --data-dir data --coverage` (run 2026-05-02, 0 Accepted rows):
+
+```
+COVERAGE REPORT:
+  Activities with 0 Accepted: 98
+    - 7.1.1.1, 7.1.1.10, 7.1.1.2, 7.1.1.3, 7.1.1.4, 7.1.1.5, 7.1.1.6, 7.1.1.7, 7.1.1.8, 7.1.1.9
+    - 7.1.2.1, 7.1.2.10, 7.1.2.11, 7.1.2.12, 7.1.2.13, 7.1.2.14, 7.1.2.15, 7.1.2.2, 7.1.2.3, 7.1.2.4
+    - 7.1.2.5, 7.1.2.6, 7.1.2.7, 7.1.2.8, 7.1.2.9, 7.1.3.1, 7.1.3.2, 7.1.3.3, 7.1.3.4
+    - 7.2.1.1–7.2.1.7, 7.2.2.1–7.2.2.5, 7.2.3.1–7.2.3.4, 7.2.4.1–7.2.4.3, 7.2.5.1–7.2.5.4
+    - 7.3.1.1–7.3.1.3, 7.3.2.1–7.3.2.4, 7.3.3.1–7.3.3.3, 7.3.4.1–7.3.4.7 (incl. 7.3.4.6.1–7.3.4.6.4)
+    - 7.5.1.1–7.5.1.8, 7.5.2.1–7.5.2.4, 7.5.3.1–7.5.3.2, 7.6.6.1, 7.6.6.2, 7.6.7.1
+    - 7.7.7.1–7.7.7.5, 7.7.8.1–7.7.8.3
+  Skills with 0 Accepted: 284
+    (all 284 Lightcast HR skills — full list in validate stdout)
+```
+
+- Activities with 0 Accepted: **98** (all 98 APQC HCM activities)
+- Skills with 0 Accepted: **284** (all 284 Lightcast HR skills)
+- `validate.py --strict-coverage` exit code: **1** (expected — no Accepted rows; will resolve to 0 after LLM propose + human review pass)
+- `validate.py --schema` exit code: **0** (schema valid; 0 rows = 0 schema errors)
+
+## Colleague Review
+
+- Review record file: `colleague-review-2026-MM-DD.md` (instance of `colleague-review-template.md`)
+- Date: **TBD — pending colleague session (hard deadline: 2026-05-05)**
+- Reviewers: TBD
+- Item-level dispositions: TBD — see review record when complete (must include the disposition table)
+- Resulting changes committed in: TBD
+
+**Action:** When complete, save the filled template as `phase-1.0-hr-mapping-poc/colleague-review-2026-MM-DD.md` and update this readout with the actual date, reviewer names, disposition summary, and commit refs.
+
+## Modularity hooks
+
+- **`functions.yaml` extension-seam contract** validated by: `test_functions_yaml_load` (passing in all 61 tests); adding a new function requires only a new entry in `functions.yaml` — no core-script changes.
+- **Per-function-script seams in `ingest_xlsx.py` / `propose_mappings.py`:** documented in README §"Adding a new function" — both scripts dispatch on `function` arg; adding `finance` or `it` follows the same named-seam pattern.
+- **Test reference:** `tests/test_functions_yaml_load.py` (functions.yaml seam), `tests/test_ingest.py` (ingest seam), `tests/test_propose.py` (propose seam).
+- **Errata E1:** `ingest_xlsx.py` `_APQC_COL_ALIASES` normalizes real APQC xlsx column names (e.g., `"Activity ID"` → `activity_id`); synthetic conftest fixtures use lowercase names — both handled by the same alias map. This was discovered when real xlsx headers differed from plan assumptions; fixed in `b175506`.
+
+## Open items
+
+1. **T0 production pending** — LLM propose pass requires `ANTHROPIC_API_KEY` in env. Run sequence:
+   1. `HR_MAPPING_LLM_MODE=live python -m scripts.propose_mappings --function hr --data-dir projects/hr-capabilities-skills-framework/data --batch 10` (sample 10 first — review quality before full run)
+   2. Full run (omit `--batch`)
+   3. Human review of `data/mapping_hr.csv` — promote Proposed→Accepted/Rejected; fill `rationale`, `reviewed_by`, `review_date`
+   4. `python -m scripts.validate --data-dir data --schema --rubric --strict-coverage` — expect exit 0
+   5. `python -m scripts.export_xlsx --function hr --data-dir data --output outputs/apqc_hr_with_mappings.xlsx`
+2. **Colleague session (hard deadline: 2026-05-05)** — review generated xlsx with colleague; fill `colleague-review-template.md`; incorporate feedback; re-export xlsx; update this readout.
+3. **Errata E1** — Real APQC xlsx column names differ from synthetic fixture names; fixed via `_APQC_COL_ALIASES` in `ingest_xlsx.py`. See `plan.md § Errata` for full entry. Lesson: always probe real source headers before building ingest logic.
+4. **Spec §10 deferred items** — source .xlsx gitignored (obtain out-of-band from Lightcast/APQC); `~$` Excel lockfiles may block ingest if source files open; live-mode API cost not measured (use `--batch` for controlled sampling); non-HR functions (Finance, IT, etc.) deferred to Phase 2.0+.
+
+## Test status
+
+- Command: `pytest projects/hr-capabilities-skills-framework/tests/ -q`
+- Run date: 2026-05-02
+- Result: **61 passed** — 0 failed, 0 errors
+- All tests in `tests/` passing: **yes**
+
+## Next phase
+
+**Recommended Phase 2.0 scope:**
+
+- Add a second function (Finance or IT) following the named-seam contract documented in README §"Adding a new function" — this is the primary proof that the seam contract is real, not just documented
+- Add `subcategory` and `description` fields from Lightcast (currently empty — real xlsx lacks those columns in the rows ingested; investigate if they exist under alternate column names)
+- Consider LLM-assisted rubric calibration after HR mapping is stable — use Accepted/Rejected patterns to tune the prompt's scoring guidance
+- Investigate batching strategy for larger skill sets (284 HR skills is feasible; Finance may be larger)
+
+**Lessons learned to feed forward:**
+
+- **Real xlsx column names differ from plan assumptions (E1):** always probe `pd.read_excel(..., nrows=1).columns.tolist()` before building ingest; add column aliases early
+- **T0 guard prevented false closeout:** the deliverable-first rule caught the gap between "pipeline working in fixture mode" and "T0 xlsx actually generated with real LLM output" — do not advance to colleague review until T0 exists
+- **Subagent-driven development worked well for this codebase size:** 17 tasks executed cleanly with one subagent per task; escalation overhead was low; the plan's Commit Preflight Protocol prevented parallel-session staging contamination throughout
