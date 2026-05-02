@@ -57,9 +57,29 @@ def _call_llm_fixture(activity_id: str) -> list[dict]:
     return list(data.get(activity_id, []))
 
 
+def _anthropic_client():
+    """Lazy import; raises if API key missing."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        raise RuntimeError("HR_MAPPING_LLM_MODE=live requires ANTHROPIC_API_KEY")
+    import anthropic  # type: ignore
+    return anthropic.Anthropic()
+
+
 def _call_llm_live(activity: dict, skills: list[dict], rubric_text: str) -> list[dict]:
-    """Stub — real Anthropic call is wired in Task 7."""
-    raise NotImplementedError("live mode wiring lands in Task 7")
+    """Call Anthropic API and parse a JSON-array response."""
+    client = _anthropic_client()
+    prompt = _build_prompt(activity, skills, rubric_text)
+    response = client.messages.create(
+        model=AGENT_ID,
+        max_tokens=2000,
+        messages=[{"role": "user", "content": prompt}],
+    )
+    text = response.content[0].text
+    # Strip optional code fence
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1].rsplit("```", 1)[0]
+    return json.loads(text)
 
 
 def propose(data_dir: Path, batch: int = DEFAULT_BATCH) -> int:
