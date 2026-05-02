@@ -58,33 +58,80 @@ def ingest_lightcast_hr(xlsx_path: Path) -> list[dict]:
     return rows
 
 
+_APQC_COL_ALIASES = {
+    # Real APQC xlsx column names → internal names
+    "Hierarchy ID": "activity_id",
+    "Level": "level",
+    "Name": "activity_name",
+    "Element Description": "description",
+    # Synthetic/already-normalized names (pass-through)
+    "activity_id": "activity_id",
+    "level": "level",
+    "activity_name": "activity_name",
+    "parent_id": "parent_id",
+    "parent_name": "parent_name",
+    "description": "description",
+}
+
+
 def ingest_apqc_hcm(xlsx_path: Path) -> list[dict]:
-    """Read APQC PCF xlsx tab '7.0', filter to Level==4."""
+    """Read APQC PCF xlsx tab '7.0', filter to Level==4.
+
+    Handles both the real APQC xlsx column names (e.g. 'Hierarchy ID', 'Level', 'Name')
+    and the synthetic fixture column names (lowercase 'activity_id', 'level', etc.).
+    When real xlsx lacks parent_id/parent_name columns, derives them from Hierarchy ID.
+    """
     wb = load_workbook(xlsx_path, data_only=True, read_only=True)
     if "7.0" not in wb.sheetnames:
         raise ValueError(f"APQC workbook missing tab '7.0' (found {wb.sheetnames!r})")
     ws = wb["7.0"]
 
-    headers = [str(c.value) if c.value is not None else "" for c in next(ws.iter_rows(min_row=1, max_row=1))]
-    col = {name: idx for idx, name in enumerate(headers)}
+    raw_headers = [str(c.value) if c.value is not None else "" for c in next(ws.iter_rows(min_row=1, max_row=1))]
+    norm_headers = [_APQC_COL_ALIASES.get(h, h) for h in raw_headers]
+    col = {name: idx for idx, name in enumerate(norm_headers)}
+
+    # Read all data rows into memory for two-pass parent lookup
+    all_rows = list(ws.iter_rows(min_row=2, values_only=True))
+    wb.close()
+
+    # Build hierarchy_id → name lookup (for parent name resolution on real xlsx)
+    hier_to_name: dict[str, str] = {}
+    if "activity_id" in col and "activity_name" in col:
+        for raw in all_rows:
+            hier_id = str(raw[col["activity_id"]]).strip() if raw[col["activity_id"]] else ""
+            name = (raw[col["activity_name"]] or "").strip()
+            if hier_id:
+                hier_to_name[hier_id] = name
 
     rows: list[dict] = []
-    for raw in ws.iter_rows(min_row=2, values_only=True):
+    for raw in all_rows:
         level = raw[col["level"]]
         if level != 4:
             continue
         activity_id = str(raw[col["activity_id"]]).strip()
         if "__" in activity_id:
             raise ValueError(f"activity_id contains reserved '__': {activity_id!r}")
+
+        if "parent_id" in col:
+            parent_id = str(raw[col["parent_id"]] or "").strip()
+        else:
+            # Derive from Hierarchy ID: "7.1.1.1" → "7.1.1"
+            parts = activity_id.rsplit(".", 1)
+            parent_id = parts[0] if len(parts) > 1 else ""
+
+        if "parent_name" in col:
+            parent_name = (raw[col["parent_name"]] or "").strip()
+        else:
+            parent_name = hier_to_name.get(parent_id, "")
+
         rows.append({
             "activity_id": activity_id,
             "activity_name": (raw[col["activity_name"]] or "").strip(),
             "level": int(level),
-            "parent_process_id": str(raw[col["parent_id"]] or "") if "parent_id" in col else "",
-            "parent_process_name": (raw[col["parent_name"]] or "") if "parent_name" in col else "",
-            "description": (raw[col["description"]] or "") if "description" in col else "",
+            "parent_process_id": parent_id,
+            "parent_process_name": parent_name,
+            "description": (raw[col["description"]] or "").strip() if "description" in col else "",
         })
-    wb.close()
     return rows
 
 

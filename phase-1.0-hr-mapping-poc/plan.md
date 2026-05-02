@@ -2968,7 +2968,7 @@ BUNDLE_OK=1 git commit -m "docs(hr-mapping): closeout gate PASS — lifecycle bu
 
 > Errata pattern (per AGENTS.md): if a step is discovered to be wrong but execution can continue, append entries here rather than silently editing the original. Format: `E<n>: [Task N.M] — <what was planned> → <what was actually done and why>`.
 
-(none yet)
+E1: [Task 4] — Ingest CLI assumed APQC xlsx columns named `activity_id`, `level`, `activity_name`, `description` (lowercase, synthetic-fixture names) → Real xlsx uses `Hierarchy ID`, `Level`, `Name`, `Element Description` and lacks `parent_id`/`parent_name` columns. Fixed `ingest_apqc_hcm` in `scripts/ingest_xlsx.py` to normalize real column names via `_APQC_COL_ALIASES` mapping and derive parent_id/parent_name from `Hierarchy ID` string. All 61 existing tests remain green (conftest uses synthetic fixture with lowercase names, still handled by pass-through aliases). Real-data ingest now produces 98 activity rows.
 
 ---
 
