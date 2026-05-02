@@ -1,0 +1,77 @@
+"""Export the colleague-facing .xlsx workbook from the canonical CSVs."""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from openpyxl import Workbook
+
+from scripts import common
+
+
+HCM_HEADERS = [
+    "activity_id", "activity_name", "level",
+    "parent_process_id", "parent_process_name",
+    "LightCast skill(s)",        # column F (per spec §7)
+    "Mapping count",              # column G
+    "Core skill names",           # column H
+    "description",
+]
+
+
+def _build_hcm_tab(wb: Workbook, activities: list[dict], skills_by_id: dict, accepted: list[dict]) -> None:
+    ws = wb.create_sheet("HCM Activities")
+    ws.append(HCM_HEADERS)
+
+    accepted_by_activity: dict[str, list[dict]] = {}
+    for r in accepted:
+        accepted_by_activity.setdefault(r["activity_id"], []).append(r)
+
+    for a in activities:
+        rows = accepted_by_activity.get(a["activity_id"], [])
+        # Sort skills by skill_name for deterministic output
+        rows = sorted(rows, key=lambda r: skills_by_id[r["skill_id"]]["skill_name"])
+        skill_names = [skills_by_id[r["skill_id"]]["skill_name"] for r in rows]
+        core_names = [skills_by_id[r["skill_id"]]["skill_name"] for r in rows if r["centrality"] == "Core"]
+        ws.append([
+            a["activity_id"], a["activity_name"], int(a["level"]) if a.get("level") else "",
+            a.get("parent_process_id", ""), a.get("parent_process_name", ""),
+            ", ".join(skill_names) if skill_names else "",
+            len(rows),
+            ", ".join(core_names) if core_names else "",
+            a.get("description", ""),
+        ])
+
+
+def export(data_dir: Path, output_path: Path) -> None:
+    skills = common.read_csv(data_dir / "lightcast_hr_skills.csv")
+    activities = common.read_csv(data_dir / "apqc_hcm_activities.csv")
+    mapping = common.read_csv(data_dir / "mapping_hr.csv")
+
+    skills_by_id = {s["skill_id"]: s for s in skills}
+    accepted = [r for r in mapping if r["status"] == "Accepted"]
+    # Determinism: sort activities by activity_id
+    activities_sorted = sorted(activities, key=lambda a: a["activity_id"])
+
+    wb = Workbook()
+    wb.remove(wb.active)  # drop default sheet
+    _build_hcm_tab(wb, activities_sorted, skills_by_id, accepted)
+    # Tab 2 + Tab 3 added in Task 11
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    wb.save(output_path)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Export the HR mapping workbook.")
+    parser.add_argument("--function", default="hr", choices=["hr"])
+    parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    parser.add_argument("--out", type=Path, default=Path("outputs/apqc_hr_with_mappings.xlsx"))
+    args = parser.parse_args(argv)
+    export(args.data_dir, args.out)
+    print(f"Wrote {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
