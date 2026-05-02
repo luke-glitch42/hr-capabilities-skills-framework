@@ -1,0 +1,13 @@
+{
+  "_doc": "Fixture-mode response keyed by activity_id. Each value is the list of candidate skills the agent would have returned.",
+  "7.1.1.1": [
+    {"skill_id": "lc_001", "relevance": "High", "centrality": "Core",
+     "rationale": "Talent Acquisition is the canonical skill for sourcing/recruiting candidates."},
+    {"skill_id": "lc_002", "relevance": "Med", "centrality": "Supporting",
+     "rationale": "Workforce Analytics informs targeted recruiting decisions."}
+  ],
+  "7.1.1.2": [
+    {"skill_id": "lc_001", "relevance": "Med", "centrality": "Supporting",
+     "rationale": "Screening overlaps with sourcing skill clusters."}
+  ]
+}
