@@ -72,10 +72,23 @@ COVERAGE REPORT:
 2. **Colleague session (hard deadline: 2026-05-05)** — review generated xlsx with colleague; fill `colleague-review-template.md`; incorporate feedback; re-export xlsx; update this readout.
 3. **Errata E1** — Real APQC xlsx column names differ from synthetic fixture names; fixed via `_APQC_COL_ALIASES` in `ingest_xlsx.py`. See `plan.md § Errata` for full entry. Lesson: always probe real source headers before building ingest logic.
 4. **Spec §10 deferred items** — source .xlsx gitignored (obtain out-of-band from Lightcast/APQC); `~$` Excel lockfiles may block ingest if source files open; live-mode API cost not measured (use `--batch` for controlled sampling); non-HR functions (Finance, IT, etc.) deferred to Phase 2.0+.
+5. **Stray untracked file (C4 classification):** `projects/hr-capabilities-skills-framework/hr-skills-framework_prompt-working file.md` — pre-existing file from a parallel session, not authored in Phase 1.0 build. Classification: `deferred`. Owner: parallel-session (wiki-scripts-taxonomy-impl or adjacent). Trigger: that session's closeout. This file is NOT phase-scoped work and will not be committed in the Phase 1.0 closeout commit.
+
+## Standard-tier review status (AC10)
+
+| Gate | Rubric | Verdict | Ref |
+|------|--------|---------|-----|
+| intake (dual) | intake-review-standard | PASS pass-2 | commit `daea687` |
+| design→build (dual spec) | spec-review-standard | PASS pass-2 | commit `daea687` |
+| design→build (build-plan) | build-plan-standard | PASS pass-2 | commit `b2c3df7` |
+| build→closeout | build-closeout-standard | pass-1 BLOCK (M1/M2/M3 — amendments in progress); pass-2 pending | this document |
+
+Amendments M1/M2/M3 addressing the pass-1 BLOCK are applied inline; pass-2 delta review follows.
 
 ## Test status
 
-- Command: `pytest projects/hr-capabilities-skills-framework/tests/ -q`
+- Command: `cd projects/hr-capabilities-skills-framework && python -m pytest tests/ -q --basetemp=.pytest-tmp`
+- Note: `--basetemp=.pytest-tmp` required when system temp dir (`%TEMP%/pytest-of-<user>`) lacks write permissions (e.g., Codex sandbox). `.pytest-tmp/` is gitignored.
 - Run date: 2026-05-02
 - Result: **61 passed** — 0 failed, 0 errors
 - All tests in `tests/` passing: **yes**
@@ -94,3 +107,29 @@ COVERAGE REPORT:
 - **Real xlsx column names differ from plan assumptions (E1):** always probe `pd.read_excel(..., nrows=1).columns.tolist()` before building ingest; add column aliases early
 - **T0 guard prevented false closeout:** the deliverable-first rule caught the gap between "pipeline working in fixture mode" and "T0 xlsx actually generated with real LLM output" — do not advance to colleague review until T0 exists
 - **Subagent-driven development worked well for this codebase size:** 17 tasks executed cleanly with one subagent per task; escalation overhead was low; the plan's Commit Preflight Protocol prevented parallel-session staging contamination throughout
+
+# 2026-05-02 ??? Codex Review [standard] [full] [rubric: build-closeout-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/readout.md]: hr-capabilities-skills-framework
+
+**Subject components:** Primary subject: `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/readout.md` only. Approved dependencies cited for alignment, not re-reviewed: `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/spec.md` and `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/plan.md`. Supporting context spot-checked but not reviewed as subject: project state, `projects/INDEX.md`, readout/colleague templates, HR data CSVs, HR scripts/README, `docs/project-lifecycle.md`, `docs/rubrics/review-protocol.md`, and `docs/rubrics/build-closeout-standard.md`.
+
+**Content-class clearance:** `internal`; source `.xlsx` files are gitignored and were not read or reviewed.
+
+**Auxiliary checklist:** none.
+
+**Pass:** 1 (full).
+
+**Decision:** block.
+
+**Findings (if block):**
+
+M1. The readout omits the Standard-tier review-completion acceptance criterion, so AC10 is not demonstrated in the primary subject. `spec.md:283` requires "Standard-tier reviews complete"; the readout's section list has mappings, coverage, colleague review, modularity hooks, open items, test status, and next phase only (`readout.md:5`, `readout.md:24`, `readout.md:47`, `readout.md:57`, `readout.md:64`, `readout.md:76`, `readout.md:83`). Suggested resolution: add a review-status section or bullet stating dual-spec PASS, build-plan PASS, and build-closeout pass-1 pending/this review, with commit or review-block references.
+
+M2. Phase-scoped HR files remain uncommitted/unclassified at the build-closeout gate. `docs/rubrics/build-closeout-standard.md:27` requires `git status` to show no untracked or modified phase files unless explicitly deferred with owner + trigger; reviewer-side `git status --short` listed `?? projects/hr-capabilities-skills-framework/hr-skills-framework_prompt-working file.md`, `?? projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/codex-build-closeout-pass1-stdout-2026-05-02.log`, and `?? projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/codex-prompt-build-closeout-pass1-2026-05-02.md`. Suggested resolution: commit the review prompt/log if they are intended closeout evidence, and classify the project-root working file as commit / gitignore / archive-external / delete / deferred with owner + trigger.
+
+M3. The readout's test claim is not reproducible under the requested reviewer-side command. The readout states `pytest projects/hr-capabilities-skills-framework/tests/ -q` was run on 2026-05-02 with `61 passed` and 0 errors (`readout.md:78`-`readout.md:80`), but reviewer-side `python -m pytest projects/hr-capabilities-skills-framework/tests/ -q --tb=no` returned `17 passed, 44 errors`; the representative traceback is `PermissionError: [WinError 5] Access is denied: 'C:\\Users\\lukem\\AppData\\Local\\Temp\\pytest-of-lukem'`. Suggested resolution: rerun in an environment with writable pytest temp/cache paths and update the readout with the exact command and successful output, or document the environment prerequisite needed to reproduce the 61/61 result.
+
+**Strengths (if any):** The readout correctly documents the intentional partial state for `mapping_hr.csv`, the expected `--strict-coverage` exit 1 with 0 Accepted rows, the `ANTHROPIC_API_KEY` T0 blocker, the 2026-05-05 colleague-session deadline, and Errata E1. Spot-checks confirmed 284 Lightcast rows, 98 APQC rows, schema validation exit 0, coverage reporting 98 activities / 284 skills uncovered, the five CLI entry points plus shared module, README extension-seam documentation, and `_APQC_COL_ALIASES` in `ingest_xlsx.py`.
+
+**Overall assessment:** The implementation evidence is close and the readout is candid about the post-build human/LLM work still pending, but the gate cannot pass while an in-scope acceptance criterion is omitted and phase-scoped files remain uncommitted/unclassified. The pytest mismatch appears environment-related, but the readout still needs reproducible verification evidence for the stated 61/61 result.
+
+decision=block,
