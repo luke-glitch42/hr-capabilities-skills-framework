@@ -7,7 +7,7 @@
 
 ## Last updated
 
-2026-05-01 — Claude Code (Phase 1.0 build started; scaffolding committed at 2473815)
+2026-05-02 — Claude Code (Phase 1.0 E2E smoke green at 2f6fb51)
 
 ## Working file
 
@@ -15,7 +15,7 @@
 
 ## Active task
 
-Phase 1.0 build in progress; sub-state `build-scaffolded`; next: Task 2 (common utilities)
+Phase 1.0 build in progress; sub-state `build-smoke-passing`; next: Task 16 (README finalize)
 
 ## What was done this session (post-context-clear)
 
@@ -31,6 +31,7 @@ Phase 1.0 build in progress; sub-state `build-scaffolded`; next: Task 2 (common 
 - **Codex pass-2 delta** dispatched; verdict **PASS** B0 M0 m0; M1+M2+M3+m1 all CLOSED; no new findings; sentinel `decision=pass,`
 - Pass-2 review record + pass-2 prompt + stdout log + footer-fix committed as **`b2c3df7`** (single-scope HR, hook satisfied)
 - This state.md rewritten; INDEX.md HR row updated next
+- **Tasks 7-15 complete**; E2E smoke green (61/61 passing at `2f6fb51`); sub-state advanced to `build-smoke-passing`
 
 ## Next 3 concrete actions
 
