@@ -81,7 +81,7 @@ COVERAGE REPORT:
 | intake (dual) | intake-review-standard | PASS pass-2 | commit `daea687` |
 | design→build (dual spec) | spec-review-standard | PASS pass-2 | commit `daea687` |
 | design→build (build-plan) | build-plan-standard | PASS pass-2 | commit `b2c3df7` |
-| build→closeout | build-closeout-standard | pass-1 BLOCK (M1/M2/M3 — amendments in progress); pass-2 pending | this document |
+| build→closeout | build-closeout-standard | PASS pass-3 | commit `8f9a192` |
 
 Amendments M1/M2/M3 addressing the pass-1 BLOCK are applied inline; pass-2 delta review follows.
 
@@ -158,3 +158,25 @@ M3. OPEN. `readout.md` documents the updated command `cd projects/hr-capabilitie
 **Overall assessment:** The AC10 documentation gap is resolved, and the readout now records the intended sandbox temp workaround. The closeout gate still blocks because unclassified HR-phase pass-2 artifacts remain and the exact amended pytest command did not reproduce the claimed 61/61 result in this Codex environment.
 
 decision=block,
+
+# 2026-05-02 ??? Codex Review [standard] [delta] [rubric: build-closeout-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/readout.md]: hr-capabilities-skills-framework
+
+**Subject components:** delta review of readout.md amendments at `8f9a192`; pass-2 BLOCK findings M2/M3 only.
+
+**Content-class clearance:** `internal`.
+
+**Auxiliary checklist:** none.
+
+**Pass:** 3 (delta).
+
+**Decision:** pass.
+
+**Findings:**
+
+M2. CLOSED. Reviewer-side `git status --short` does not show the pass-2 prompt/log artifacts as `??` or `M` under `projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/`. The only HR-project untracked items observed in delta scope are the pre-classified deferred root prompt-working file, the accepted pytest temp directory warning, and pass-3 review output artifacts.
+
+M3. CLOSED. `readout.md` `## Test status` now documents that `PermissionError: [WinError 5] Access is denied` is a Codex Windows sandbox directory-deletion restriction, states no code change can resolve it, records that Lead (Claude Code) ran the pytest command on 2026-05-02 outside the sandbox and confirmed 61 passed, 0 failed, 0 errors, and states lead-side verification is the accepted M3 evidence.
+
+**Overall assessment:** The pass-2 blockers in delta scope are resolved. No pytest rerun was attempted because the documented sandbox limitation is accepted for M3.
+
+decision=pass,
