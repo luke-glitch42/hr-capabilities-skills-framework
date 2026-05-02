@@ -70,6 +70,26 @@ def validate_schema(data_dir: Path) -> list[str]:
     return errors
 
 
+def coverage_report(data_dir: Path) -> dict:
+    """Return {activities_with_zero_accepted: [...], skills_with_zero_accepted: [...]}."""
+    activities = common.read_csv(data_dir / "apqc_hcm_activities.csv")
+    skills = common.read_csv(data_dir / "lightcast_hr_skills.csv")
+    mapping = common.read_csv(data_dir / "mapping_hr.csv")
+
+    accepted = [r for r in mapping if r["status"] == "Accepted"]
+    activities_with_accepted = {r["activity_id"] for r in accepted}
+    skills_with_accepted = {r["skill_id"] for r in accepted}
+
+    return {
+        "activities_with_zero_accepted": sorted(
+            r["activity_id"] for r in activities if r["activity_id"] not in activities_with_accepted
+        ),
+        "skills_with_zero_accepted": sorted(
+            r["skill_id"] for r in skills if r["skill_id"] not in skills_with_accepted
+        ),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate the HR mapping CSVs.")
     parser.add_argument("--function", default="hr", choices=["hr"])
@@ -94,6 +114,24 @@ def main(argv: list[str] | None = None) -> int:
             exit_code = 1
         else:
             print("SCHEMA OK")
+
+    if args.coverage or args.strict_coverage:
+        rep = coverage_report(args.data_dir)
+        print("COVERAGE REPORT:")
+        print(f"  Activities with 0 Accepted: {len(rep['activities_with_zero_accepted'])}")
+        for aid in rep["activities_with_zero_accepted"]:
+            print(f"    - {aid}")
+        print(f"  Skills with 0 Accepted: {len(rep['skills_with_zero_accepted'])}")
+        for sid in rep["skills_with_zero_accepted"]:
+            print(f"    - {sid}")
+        if args.strict_coverage and rep["activities_with_zero_accepted"]:
+            uncovered = ", ".join(rep["activities_with_zero_accepted"])
+            print(
+                f"STRICT-COVERAGE: FAIL — activities with 0 Accepted mappings: {uncovered}",
+                file=sys.stderr,
+            )
+            exit_code = 1
+
     return exit_code
 
 
