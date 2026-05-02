@@ -70,6 +70,22 @@ def validate_schema(data_dir: Path) -> list[str]:
     return errors
 
 
+def validate_rubric_completeness(data_dir: Path) -> list[str]:
+    errors: list[str] = []
+    mapping = common.read_csv(data_dir / "mapping_hr.csv")
+    for r in mapping:
+        if r["status"] != "Accepted":
+            continue
+        rid = r["mapping_id"]
+        if not (r.get("rationale") or "").strip():
+            errors.append(f"{rid}: Accepted row missing rationale")
+        if not (r.get("reviewed_by") or "").strip():
+            errors.append(f"{rid}: Accepted row missing reviewed_by")
+        if not (r.get("review_date") or "").strip():
+            errors.append(f"{rid}: Accepted row missing review_date")
+    return errors
+
+
 def coverage_report(data_dir: Path) -> dict:
     """Return {activities_with_zero_accepted: [...], skills_with_zero_accepted: [...]}."""
     activities = common.read_csv(data_dir / "apqc_hcm_activities.csv")
@@ -131,6 +147,16 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             exit_code = 1
+
+    if args.rubric:
+        errs = validate_rubric_completeness(args.data_dir)
+        if errs:
+            print("RUBRIC ERRORS:")
+            for e in errs:
+                print(f"  - {e}")
+            exit_code = 1
+        else:
+            print("RUBRIC OK")
 
     return exit_code
 
