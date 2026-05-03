@@ -32,15 +32,15 @@ def test_default_mode_is_fixture(monkeypatch, tmp_path: Path):
 
 
 def test_live_mode_calls_anthropic_sdk(monkeypatch, tmp_path: Path):
-    """When HR_MAPPING_LLM_MODE=live, the Anthropic client is invoked once per activity."""
+    """When HR_MAPPING_LLM_MODE=live, the Anthropic client is invoked once per LLM batch."""
     monkeypatch.setenv("HR_MAPPING_LLM_MODE", "live")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
 
     fake_response = MagicMock()
-    fake_response.content = [MagicMock(text=json.dumps([
-        {"skill_id": "lc_001", "relevance": "High", "centrality": "Core",
-         "rationale": "live-mode rationale"},
-    ]))]
+    fake_response.content = [MagicMock(text=json.dumps({
+        "7.1.1.1": [{"skill_id": "lc_001", "relevance": "High", "centrality": "Core",
+                     "rationale": "live-mode rationale"}]
+    }))]
     fake_messages = MagicMock()
     fake_messages.create.return_value = fake_response
     fake_client = MagicMock()
@@ -63,3 +63,11 @@ def test_live_mode_without_api_key_raises(monkeypatch, tmp_path: Path):
     _setup(tmp_path)
     with pytest.raises(RuntimeError, match="ANTHROPIC_API_KEY"):
         propose_mappings.propose(tmp_path, batch=1)
+
+
+def test_build_prompt_batch_no_description_suffix():
+    skills = [{"skill_id": "lc_001", "skill_name": "Talent Acquisition", "description": "some desc"}]
+    activities = [{"activity_id": "7.1.1.1", "activity_name": "Recruit candidates"}]
+    prompt = propose_mappings._build_prompt_batch(activities, skills, rubric_text="")
+    assert "— some desc" not in prompt
+    assert "lc_001: Talent Acquisition" in prompt
