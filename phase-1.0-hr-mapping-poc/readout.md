@@ -63,9 +63,9 @@ COVERAGE REPORT:
 
 ## Open items
 
-1. **T0 production pending** — LLM propose pass requires `ANTHROPIC_API_KEY` in env. Run sequence:
-   1. `HR_MAPPING_LLM_MODE=live python -m scripts.propose_mappings --function hr --data-dir projects/hr-capabilities-skills-framework/data --batch 10` (sample 10 first — review quality before full run)
-   2. Full run (omit `--batch`)
+1. **T0 production pending** — LLM propose pass requires `ANTHROPIC_API_KEY` in env. Default live-mode prompt batches 10 activities per LLM call (E2 optimization, `f3e729a`) to reduce token spend ~8×. Run sequence:
+   1. `HR_MAPPING_LLM_MODE=live python -m scripts.propose_mappings --function hr --data-dir projects/hr-capabilities-skills-framework/data --batch 10 --llm-batch-size 10` (sample 10 activities / 1 LLM call first — review quality before full run)
+   2. Full run: `HR_MAPPING_LLM_MODE=live python -m scripts.propose_mappings --function hr --data-dir projects/hr-capabilities-skills-framework/data` (omit `--batch`; uses `--llm-batch-size 10` by default ≈ 10 LLM calls for 98 activities)
    3. Human review of `data/mapping_hr.csv` — promote Proposed→Accepted/Rejected; fill `rationale`, `reviewed_by`, `review_date`
    4. `python -m scripts.validate --data-dir data --schema --rubric --strict-coverage` — expect exit 0
    5. `python -m scripts.export_xlsx --function hr --data-dir data --output outputs/apqc_hr_with_mappings.xlsx`
@@ -108,6 +108,7 @@ Amendments M1/M2/M3 addressing the pass-1 BLOCK are applied inline; pass-2 delta
 - **Real xlsx column names differ from plan assumptions (E1):** always probe `pd.read_excel(..., nrows=1).columns.tolist()` before building ingest; add column aliases early
 - **T0 guard prevented false closeout:** the deliverable-first rule caught the gap between "pipeline working in fixture mode" and "T0 xlsx actually generated with real LLM output" — do not advance to colleague review until T0 exists
 - **Subagent-driven development worked well for this codebase size:** 17 tasks executed cleanly with one subagent per task; escalation overhead was low; the plan's Commit Preflight Protocol prevented parallel-session staging contamination throughout
+- **Token optimization before T0 run saved ~8×:** original design made one API call per activity (98 calls, ~3,550 tokens each ≈ 348k total input tokens); analysis before running found two gains: (1) batch 10 activities per call to amortize fixed skill-list+rubric overhead; (2) drop empty description suffix from skill lines. Result: ~42k input tokens across ~10 LLM calls. See plan Errata E2 and `scripts/propose_mappings.py` `_build_prompt_batch`.
 
 # 2026-05-02 ??? Codex Review [standard] [full] [rubric: build-closeout-standard] [projects/hr-capabilities-skills-framework/phase-1.0-hr-mapping-poc/readout.md]: hr-capabilities-skills-framework
 
