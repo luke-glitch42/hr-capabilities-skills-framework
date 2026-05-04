@@ -61,15 +61,17 @@ def _build_audit_tab(wb: Workbook, rows: list[dict]) -> None:
         ws.append([r.get(c, "") for c in common.MAPPING_COLUMNS])
 
 
-def export(data_dir: Path, output_path: Path, *, rubric_path: Path | None = None) -> None:
+def export(data_dir: Path, output_path: Path, *, rubric_path: Path | None = None, include_proposed: bool = False) -> None:
     skills = common.read_csv(data_dir / "lightcast_hr_skills.csv")
     activities = common.read_csv(data_dir / "apqc_hcm_activities.csv")
     mapping = common.read_csv(data_dir / "mapping_hr.csv")
     rubric_path = rubric_path or (data_dir / "rubric.md")
 
     skills_by_id = {s["skill_id"]: s for s in skills}
-    accepted = [r for r in mapping if r["status"] == "Accepted"]
-    audit_rows = [r for r in mapping if r["status"] in {"Accepted", "Rejected"}]
+    show_statuses = {"Accepted", "Proposed"} if include_proposed else {"Accepted"}
+    accepted = [r for r in mapping if r["status"] in show_statuses]
+    audit_statuses = {"Accepted", "Rejected", "Proposed"} if include_proposed else {"Accepted", "Rejected"}
+    audit_rows = [r for r in mapping if r["status"] in audit_statuses]
     activities_sorted = sorted(activities, key=lambda a: a["activity_id"])
 
     wb = Workbook()
@@ -86,8 +88,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--function", default="hr", choices=["hr"])
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--out", type=Path, default=Path("outputs/apqc_hr_with_mappings.xlsx"))
+    parser.add_argument("--include-proposed", action="store_true",
+                        help="Include Proposed-status rows in the output (for pre-review colleague sessions)")
     args = parser.parse_args(argv)
-    export(args.data_dir, args.out, rubric_path=args.data_dir / "rubric.md")
+    export(args.data_dir, args.out, rubric_path=args.data_dir / "rubric.md",
+           include_proposed=args.include_proposed)
     print(f"Wrote {args.out}")
     return 0
 
