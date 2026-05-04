@@ -10,12 +10,14 @@ from openpyxl import Workbook
 from scripts import common
 
 
+MAX_SKILLS = 5
+
 HCM_HEADERS = [
     "activity_id", "activity_name", "level",
     "parent_process_id", "parent_process_name",
-    "LightCast skill(s)",        # column F (per spec §7)
-    "Mapping count",              # column G
-    "Core skill names",           # column H
+    *[f"Lightcast Skill {i}" for i in range(1, MAX_SKILLS + 1)],
+    "Mapping count",
+    "Core skill names",
     "description",
 ]
 
@@ -34,10 +36,11 @@ def _build_hcm_tab(wb: Workbook, activities: list[dict], skills_by_id: dict, acc
         rows = sorted(rows, key=lambda r: skills_by_id[r["skill_id"]]["skill_name"])
         skill_names = [skills_by_id[r["skill_id"]]["skill_name"] for r in rows]
         core_names = [skills_by_id[r["skill_id"]]["skill_name"] for r in rows if r["centrality"] == "Core"]
+        skill_cols = (skill_names + [""] * MAX_SKILLS)[:MAX_SKILLS]
         ws.append([
             a["activity_id"], a["activity_name"], int(a["level"]) if a.get("level") else "",
             a.get("parent_process_id", ""), a.get("parent_process_name", ""),
-            ", ".join(skill_names) if skill_names else "",
+            *skill_cols,
             len(rows),
             ", ".join(core_names) if core_names else "",
             a.get("description", ""),
